@@ -27,9 +27,187 @@
 
 ## 3. PC1 — g1-pc1-vm1 e g1-pc1-vm2 (responsável: Bárbara Acioli)
 
-<!-- Bárbara: siga a mesma estrutura da seção 4 (PC2). -->
+O PC2 é o computador da Bárbara Acioli, ligado por cabo ao switch do laboratório. As VMs foram instaladas e preparadas em casa, ainda em NAT, e levadas ao laboratório através do arquivo .ova.
 
----
+### 3.1 Preparação do Windows
+
+Host: Windows com VirtualBox 7.2.22(r175245).
+Pastas criadas pelo PowerShell, seguindo o padrão estabelecido pelo roteiro.
+
+```text
+C:\Users\Barbara> mkdir C:\2026.2\BSI\VM\original
+C:\Users\Barbara> mkdir C:\2026.2\BSI\VM\Barbara
+```
+
+O ISO `ubuntu-22.04.5-live-server-amd64.iso` (cerca de 2 GB) foi baixado pelo site oficial do Ubunto e salvo no diretório `C:\2026.2\BSI\VM\original`.
+
+### 3.2 Criação da VM no VirtualBox
+
+| Campo | Valor |
+| --- | --- |
+| Nome | `g1-pc1-vm1` |
+| Pasta | `C:\2026.2\BSI\VM\Barbara` |
+| ISO | `C:\2026.2\BSI\VM\original\ubuntu-22.04.5-live-server-amd64.iso` |
+| Tipo / Versão | Linux / Ubuntu (64-bit) |
+| Instalação desassistida | desativada (instalação manual) |
+| Memória / CPU | 1536 MB / 1 CPU |
+| Disco | 32 GB, VDI, dinamicamente alocado |
+| Rede | Adaptador 1 em NAT |
+
+### 3.3 Instalação do Ubuntu Server
+
+| Tela do instalador | Opção escolhida |
+| --- | --- |
+| Language / Keyboard | English / English |
+| Type of install | Ubuntu Server |
+| Network | enp0s3 em DHCPv4 (NAT) — 10.0.2.15/24 |
+| Proxy / Mirror | em branco / padrão |
+| Storage | Custom storage layout com LVM |
+| Profile | Your name `Administrador` · server `g1-pc1-vm1` · user `administrador` |
+| Ubuntu Pro | Skip for now |
+| SSH | **[X] Install OpenSSH server** e [X] Allow password authentication over SSH |
+| Featured snaps | nenhum |
+
+Particionamento criado (tela *Storage configuration*):
+
+| Ponto de montagem | Tamanho | Tipo | Dispositivo |
+| --- | --- | --- | --- |
+| (BIOS grub spacer) | 1 MB | — | partition 1 |
+| `/boot` | 1,000 GB | ext4 | partition 2 |
+| `/` | 29,000 GB | ext4 | LV `ubuntu-lv` no VG `ubuntu-vg` |
+| `SWAP` | 1,996 GB | swap | LV `swap-lv` no VG `ubuntu-vg` |
+
+Conferencia depois do reboot:
+```text
+hostname  # g1-pc1-vm1
+lsblk     # sda2 !g /boot * ubuntu_vg-swap 2G [SWAP]  * ubuntu_vg-root 29G /
+```
+
+![Particionamento LVM](imagens/g1-pc1-vm1_particionamento_lvm.png)
+![Profile](imagens/g1-pc1-vm1_autoinstall_user_data.png)
+![OpenSSH Server status](imagens/g1-pc1-vm1_ssh_status.png)
+
+Primeiro login como `administrador`, com o resumo do sistema:
+
+```text
+Usage of /:   11.4% of 28.37GB
+Swap usage:   0%
+IPv4 address for enp0s3: 192.168.26.17/28
+```
+
+![Primeiro login](imagens/g1-pc1-vm1_primeiro_login_lsblk.png)
+
+### 3.4 Preparação em NAT (pacotes e script)
+
+Como o console do VirtualBox não permite colar texto, configurei um redirecionamento de porta no NAT (Configurações → Rede → Avançado → Redirecionamento de Portas: TCP, `127.0.0.1:2222` → porta `22` da VM) e acessei pelo PowerShell:
+
+~~~powershell
+ssh -p 2222 administrador@127.0.0.1
+~~~
+
+Ainda em NAT, com internet:
+
+~~~bash
+sudo apt update && sudo apt install -y net-tools traceroute
+wget https://raw.githubusercontent.com/alaelson/fnrc_bsi_2026.2/main/projeto-final/validacao-pf.sh
+ls -l validacao-pf.sh && which ifconfig traceroute
+~~~
+
+![preparação](imagens/g1-pc1-vm1_rede_nat.png)
+![apt install](imagens/g1-pc1-vm1_apt_history.png)
+![script](imagens/g1-pc1-vm1_script_pacotes.png)
+![Netplan original](imagens/g1-pc1-vm1_netplan_nat_original.png)
+
+### 3.5 Memória final
+
+VM desligada com `sudo shutdown now` e memória reduzida para **512 MB** em Configurações → Sistema → Placa-mãe.
+
+Com 512 MB a VM entrou em *kernel panic* no boot (`System is deadlocked on memory`), porque não havia memória para descompactar o initrd padrão. Solução: ligar temporariamente com 1024 MB, gerar um initrd só com os módulos que a VM usa e voltar para 512 MB:
+
+~~~bash
+sudo sed -i 's/^MODULES=most/MODULES=dep/' /etc/initramfs-tools/initramfs.conf
+sudo update-initramfs -u
+ls -lh /boot/initrd.img-*
+~~~
+
+Conferência com 512 MB:
+
+~~~bash
+free -h   # Mem: total 454Mi · Swap: 2.0Gi
+~~~
+
+![memoria reduzida virtual box](imagens/g1-pc1-vm1_memoria_512mb.png)
+![memoria reduzida linux](imagens/g1-pc1-vm1_free.png)
+
+### 3.6 Criação da g1-pc2-vm2 (clone vinculado)
+
+- Botão direito em `g1-pc1-vm1` (desligada) → **Clonar**.
+- Nome `g1-pc1-vm2`, pasta `C:\2026.2\BSI\VM\Barbara`, política de MAC **Gerar novos endereços MAC para todas as placas de rede**, tipo **Clone completo**.
+- A vm2 herdou o particionamento, os pacotes, o script e os 512 MB.
+- O redirecionamento SSH da vm2 foi alterado para a porta **2223**, para as duas VMs poderem ficar ligadas ao mesmo tempo.
+
+### 3.7 Identidade própria da g1-pc2-vm2
+
+~~~bash
+ssh -p 2223 administrador@127.0.0.1
+sudo hostnamectl set-hostname g1-pc1-vm2
+sudo sed -i 's/g1-pc1-vm1/g1-pc1-vm2/g' /etc/hosts
+hostname          # g1-pc1-vm2
+cat /etc/hosts    # 127.0.1.1 g1-pc1-vm2
+exec bash         # atualiza o prompt
+~~~
+
+O MAC novo veio do próprio clone. Mas o clone também copia o **machine-id** e as **chaves de host SSH** da vm1, então os dois foram gerados de novo na vm2:
+
+~~~bash
+# antes: igual ao da vm1
+cat /etc/machine-id            # 0e57f439d5f4424fb84ce1bf9415b232
+
+sudo rm -f /etc/machine-id /var/lib/dbus/machine-id
+sudo systemd-machine-id-setup
+sudo ln -sf /etc/machine-id /var/lib/dbus/machine-id
+sudo rm /etc/ssh/ssh_host_*
+sudo dpkg-reconfigure openssh-server
+sudo reboot
+
+# depois: machine-id próprio e SSH ativo
+cat /etc/machine-id            # 0eb83b328d6940b389475669d65ce5ca
+systemctl status ssh --no-pager | head -5   # active (running)
+~~~
+
+| Identidade | g1-pc1-vm1 | g1-pc1-vm2 |
+| --- | --- | --- |
+| Hostname | g1-pc1-vm1 | g1-pc1-vm2 |
+| MAC | 08:00:27:3F:14:38 | 08:00:27:02:27:C6 |
+| machine-id | 0e57f439d5f4424fb84ce1bf9415b232 | 0eb83b328d6940b389475669d65ce5ca |
+| Chaves SSH | originais | geradas de novo |
+
+![machine-id antes](imagens/g1-pc1-vm2_machine_id_antes.png)
+![machine-id depois](imagens/g1-pc1-vm2_machine_id_depois.png)
+![SSH ativo na VM clonada](imagens/g1-pc1-vm2_ssh_status.png)
+
+### 3.8 Extension Pack
+
+O Oracle VirtualBox Extension Pack já estava instalado no PC1. Conferência pelo PowerShell:
+
+~~~powershell
+& "C:\Program Files\Oracle\VirtualBox\VBoxManage.exe" list extpacks
+~~~
+
+Saída: `Extension Packs: 1`, `Oracle VirtualBox Extension Pack`, versão **7.2.8** (r173730), `Usable: true`. As VMs do projeto usam só recursos do pacote base (NAT, Placa em modo Bridge e disco VDI), então o Extension Pack não interfere na configuração delas.
+
+![Extension Pack](imagens/pc1_virtualbox_extpack.png)
+
+### 3.9 Dificuldades e soluções (PC2)
+
+| Problema | Causa | Solução |
+|---|---|---|
+| PC sem as pastas do roteiro e sem a ISO | Primeira preparação do ambiente neste PC | Pastas criadas com `mkdir` e ISO baixada do site oficial |
+| LVM guiado não cria `/boot` de 1 GB nem swap de 2 GB | O modo guiado usa tamanhos próprios e swap em arquivo | Particionamento manual em *Custom storage layout* |
+| Não era possível colar comandos na VM | Console de texto do VirtualBox sem área de transferência | SSH pelo PowerShell com redirecionamento de porta no NAT (2222 e 2223) |
+| Prompt continuava `g1-pc1-vm1` após o `hostnamectl` | O prompt só é montado no início da sessão | `exec bash` |
+| Kernel panic `System is deadlocked on memory` com 512 MB | RAM insuficiente para descompactar o initrd padrão (`MODULES=most`) | Boot com 1024 MB, `MODULES=dep` e `update-initramfs -u`; depois volta a 512 MB |
+| vm2 com o mesmo machine-id e chaves SSH da vm1 | O clone copia o disco inteiro | `systemd-machine-id-setup` e `dpkg-reconfigure openssh-server` |
 
 ## 4. PC2 — g1-pc2-vm1 e g1-pc2-vm2 (responsável: Vivian Santos)
 

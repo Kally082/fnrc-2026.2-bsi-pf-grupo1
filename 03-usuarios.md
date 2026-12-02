@@ -44,9 +44,80 @@ Os usuários foram criados ainda em NAT, antes da clonagem. Nas VMs clonadas, el
 
 ---
 
-## 3. Verificação — PC1 
+## 3. Verificação — PC1
 
-<!-- Bárbara: cole aqui o getent passwd e o ls -l /home das suas duas VMs. -->
+### 3.1 g1-pc1-vm1
+
+~~~bash
+$ getent passwd barbara.acioli vivian.santos kalline.freitas vivian.pontes
+barbara.acioli:x:1001:1001::/home/barbara.acioli:/bin/bash
+vivian.santos:x:1002:1002::/home/vivian.santos:/bin/bash
+kalline.freitas:x:1003:1003::/home/kalline.freitas:/bin/bash
+vivian.pontes:x:1004:1004::/home/vivian.pontes:/bin/bash
+$ ls -1 /home
+administrador
+barbara.acioli
+kalline.freitas
+vivian.pontes
+vivian.santos
+~~~
+
+![Usuários na g1-pc1-vm1](imagens/g1-pc1-vm1_usuarios.png)
+
+### 3.2 g1-pc1-vm2
+
+A `g1-pc1-vm2` é um clone completo da `g1-pc1-vm1`, criado antes dos usuários. Por isso as contas foram criadas separadamente nela, com os mesmos nomes e UIDs.
+
+~~~bash
+$ getent passwd barbara.acioli vivian.santos kalline.freitas vivian.pontes
+barbara.acioli:x:1001:1001::/home/barbara.acioli:/bin/bash
+vivian.santos:x:1002:1002::/home/vivian.santos:/bin/bash
+kalline.freitas:x:1003:1003::/home/kalline.freitas:/bin/bash
+vivian.pontes:x:1004:1004::/home/vivian.pontes:/bin/bash
+$ ls -1 /home
+administrador
+barbara.acioli
+kalline.freitas
+vivian.pontes
+vivian.santos
+~~~
+
+![Usuários na g1-pc1-vm2](imagens/g1-pc1-vm2_usuarios.png)
+
+### 3.3 Teste de login com o usuário pessoal
+
+Login direto na g1-pc1-vm2 com o usuário `barbara.acioli` e a senha combinada:
+
+~~~text
+g1-pc1-vm2.grupo1.bsi-26-2.maceio.lab login: barbara.acioli
+Password:
+Welcome to Ubuntu 22.04.5 LTS
+...
+barbara.acioli@g1-pc1-vm2:~$ whoami; hostname; pwd
+barbara.acioli
+g1-pc1-vm2.grupo1.bsi-26-2.maceio.lab
+/home/barbara.acioli
+~~~
+
+![Login como barbara.acioli na g1-pc1-vm2](imagens/g1-pc1-vm2_login_barbara.png)
+
+### 3.4 Validação pelo script
+
+Na seção 4 do `validacao-pf.sh`, os 12 itens de usuários (existe, diretório e shell, para cada uma das 4 contas) passaram nas duas VMs do PC1.
+
+~~~bash
+$ sudo bash validacao-pf.sh > validacao-$(hostname -s).txt 2>&1
+$ grep -iE "barbara|vivian|kalline" validacao-$(hostname -s).txt
+[PASSOU] Usuário 'barbara.acioli' existe
+[PASSOU] Diretório /home/barbara.acioli existe
+[PASSOU] Shell de 'barbara.acioli' é /bin/bash
+...
+[PASSOU] Shell de 'vivian.pontes' é /bin/bash
+~~~
+
+![Validação de usuários na g1-pc1-vm1](imagens/g1-pc1-vm1_validacao_usuarios.png)
+
+![Validação de usuários na g1-pc1-vm2](imagens/g1-pc1-vm2_validacao_usuarios.png)
 
 ---
 
@@ -116,8 +187,8 @@ Na seção 4 do `validacao-pf.sh`, os 12 itens de usuários (existe, diretório 
 
 | VM | administrador | barbara.acioli | vivian.santos | kalline.freitas | vivian.pontes |
 | --- | --- | --- | --- | --- | --- |
-| g1-pc1-vm1 | | | | | |
-| g1-pc1-vm2 | | | | | |
+| g1-pc1-vm1 | ✅ | ✅ | ✅ | ✅ | ✅ |
+| g1-pc1-vm2 | ✅ | ✅ | ✅ | ✅ | ✅ |
 | g1-pc2-vm1 | ✅ | ✅ | ✅ | ✅ | ✅ |
 | g1-pc2-vm2 | ✅ | ✅ | ✅ | ✅ | ✅ |
 | g1-pc3-vm1 | ✅ | ✅ | ✅ | ✅ | ✅ |
