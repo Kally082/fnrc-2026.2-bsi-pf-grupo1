@@ -41,7 +41,7 @@ A rede do grupo não tem roteador. Por isso as VMs não têm rota padrão (gatew
 | --- | --- | --- | --- | --- |
 | PC1 | Bárbara Acioli | <...> | <172.20.x.x> | <...> |
 | PC2 | Vivian Santos | Notebook pessoal ligado por cabo ao switch do laboratório | 172.20.21.230 | Realtek PCIe GbE Family Controller |
-| PC3 | Kalline Freitas | <...> | <172.20.x.x> | <...> |
+| PC3 | Kalline Freitas | Notebook pessoal ligado por cabo ao switch do laboratório | <172.20.x.x> | Realtek PCIe GbE Family Controller |
 | PC4 | Vivian Pontes | <...> | <172.20.x.x> | <...> |
 
 ## 4. Bloco do `/etc/hosts` (igual nas 8 VMs)
@@ -76,7 +76,6 @@ Formato `nome.sobrenome`, em minúsculas, sem acentos e sem espaços. A senha do
 
 Em cada PC, a primeira VM foi instalada a partir do ISO do Ubuntu Server 22.04.5 (Roteiro 01) e preparada ainda em NAT, com pacotes, script de validação e usuários. A segunda VM do PC foi criada como **clone vinculado** da primeira (Roteiro 07, seção 7.3), com novos endereços MAC, e recebeu identidade própria: hostname, `machine-id` e chaves SSH (Roteiro 07, seção 7.4). Assim o Ubuntu foi instalado uma vez por PC, e não duas.
 
-<!-- Se alguma integrante usou outro caminho (ex.: importou um .ova), registre aqui. -->
 
 ## 7. Topologia
 
@@ -84,7 +83,6 @@ Em cada PC, a primeira VM foi instalada a partir do ISO do Ubuntu Server 22.04.5
 
 ![Topologia física do Grupo 1](imagens/topologia-grupo1.png)
 
-<!-- Adapte a Figura 1 do enunciado com os nomes e IPs do Grupo 1. -->
 
 ### 7.2 Topologia lógica
 
