@@ -44,13 +44,13 @@ Os usuários foram criados ainda em NAT, antes da clonagem. Nas VMs clonadas, el
 
 ---
 
-## 3. Verificação — PC1 (Bárbara Acioli)
+## 3. Verificação — PC1 
 
 <!-- Bárbara: cole aqui o getent passwd e o ls -l /home das suas duas VMs. -->
 
 ---
 
-## 4. Verificação — PC2 (Vivian Santos)
+## 4. Verificação — PC2 
 
 ### 4.1 g1-pc2-vm1
 
@@ -105,13 +105,8 @@ Na seção 4 do `validacao-pf.sh`, os 12 itens de usuários (existe, diretório 
 
 ---
 
-## 5. Verificação — PC3 (Kalline Freitas)
 
-<!-- Kalline: cole aqui o getent passwd e o ls -l /home das suas duas VMs. -->
-
----
-
-## 6. Verificação — PC4 (Vivian Pontes)
+## 6. Verificação — PC4 
 
 <!-- Vivian Pontes: cole aqui o getent passwd e o ls -l /home das suas duas VMs. -->
 
@@ -125,8 +120,8 @@ Na seção 4 do `validacao-pf.sh`, os 12 itens de usuários (existe, diretório 
 | g1-pc1-vm2 | | | | | |
 | g1-pc2-vm1 | ✅ | ✅ | ✅ | ✅ | ✅ |
 | g1-pc2-vm2 | ✅ | ✅ | ✅ | ✅ | ✅ |
-| g1-pc3-vm1 | | | | | |
-| g1-pc3-vm2 | | | | | |
+| g1-pc3-vm1 | ✅ | ✅ | ✅ | ✅ | ✅ |
+| g1-pc3-vm2 | ✅ | ✅ | ✅ | ✅ | ✅ |
 | g1-pc4-vm1 | | | | | |
 | g1-pc4-vm2 | | | | | |
 

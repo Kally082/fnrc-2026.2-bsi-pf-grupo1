@@ -254,8 +254,6 @@ Particionamento criado (tela *Storage configuration*):
 | `SWAP` | 1,996 GB | swap | LV `swap-lv` no VG `ubuntu-vg` |
 
 ![Particionamento LVM](imagens/g1-pc3-vm1_particionamento.png)
-![Profile setup](imagens/g1-pc3-vm1_profile.png)
-![OpenSSH Server instalado](imagens/g1-pc3-vm1_ssh_install.png)
 
 Primeiro login como `administrador`, com o resumo do sistema:
 
@@ -294,7 +292,6 @@ GRUPO=1
 USUARIOS=("barbara.acioli" "vivian.santos" "kalline.freitas" "vivian.pontes")
 ```
 
-![Pacotes instalados](imagens/g1-pc3-vm1_apt_install.png)
 ![Script configurado](imagens/g1-pc3-vm1_script_configurado.png)
 
 ### 5.5 Memória final

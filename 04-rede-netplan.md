@@ -48,13 +48,13 @@ network:
 
 ---
 
-## 3. PC1 (Bárbara Acioli)
+## 3. PC1 
 
 <!-- Bárbara: placa usada na ponte, cat do netplan, ip addr e ip route das suas duas VMs. -->
 
 ---
 
-## 4. PC2 (Vivian Santos)
+## 4. PC2 
 
 ### 4.1 VirtualBox
 
@@ -166,13 +166,111 @@ Netplan da VM4 conferido depois de um novo reboot, já com o cloud-init desativa
 
 ---
 
-## 5. PC3 (Kalline Freitas)
+## 5. PC3
 
-<!-- Kalline: placa usada na ponte, cat do netplan, ip addr e ip route das suas duas VMs. -->
+### 5.1 VirtualBox
 
+Nas duas VMs do PC3: Configurações → Rede → Adaptador 1 → Conectado a **Placa em modo Bridge** → Nome **Realtek PCIe GbE Family Controller**, a placa Ethernet do computador ligada ao switch do laboratório. A placa *VirtualBox Host-Only Ethernet Adapter* não foi usada, porque é uma rede interna do VirtualBox e não sai para o switch.
+
+```text
+PS C:\Windows\system32> ipconfig /all
+Adaptador Ethernet Ethernet:
+   Descrição . . . . . . . . : Realtek PCIe GbE Family Controller
+   Endereço Físico . . . . . : 04-58-5D-21-3C-9A
+   Endereço IPv4 . . . . . . : 172.20.21.230(Preferencial)
+   Máscara de Sub-rede . . . : 255.255.252.0
+   Gateway Padrão. . . . . . : 172.20.20.1
+```
+
+O MAC físico do computador é diferente dos MACs das VMs (`08:00:27:...`, por exemplo `08:00:27:39:A8:E6` na `g1-pc3-vm1`): no switch, cada VM aparece como uma máquina independente.
+
+### 5.2 g1-pc3-vm1 (192.168.26.21/28)
+ 
+O roteiro usa o arquivo `00-installer-config.yaml`, mas esta instalação criou apenas o `50-cloud-init.yaml`. Esse arquivo foi movido para `/root` e a configuração de rede do cloud-init foi desativada, para que ele não recrie o Netplan com DHCP. Depois o `00-installer-config.yaml` foi criado com o IP fixo.
+ 
+```bash
+$ ls /etc/netplan/
+50-cloud-init.yaml
+$ sudo mv /etc/netplan/50-cloud-init.yaml /root/50-cloud-init.yaml.bak
+$ echo 'network: {config: disabled}' | sudo tee /etc/cloud/cloud.cfg.d/99-disable-network-config.cfg
+network: {config: disabled}
+$ sudo chmod 600 /etc/netplan/00-installer-config.yaml
+$ ls /etc/netplan/
+00-installer-config.yaml
+$ sudo cat /etc/netplan/00-installer-config.yaml
+network:
+  version: 2
+  renderer: networkd
+  ethernets:
+    enp0s3:
+      dhcp4: false
+      addresses:
+        - 192.168.26.21/28
+```
+ 
+O arquivo foi gravado enquanto a VM ainda estava em NAT e não foi aplicado com `netplan apply`, para não derrubar a conexão. Ele passou a valer quando a VM foi ligada já em Placa em modo Bridge.
+ 
+```bash
+$ ip -4 addr show enp0s3
+2: enp0s3: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc fq_codel state UP group default qlen 1000
+    inet 192.168.26.21/28 brd 192.168.26.31 scope global enp0s3
+       valid_lft forever preferred_lft forever
+$ ip route
+192.168.26.16/28 dev enp0s3 proto kernel scope link src 192.168.26.21
+```
+ 
+O endereço de broadcast (`192.168.26.31`) confere com o planejamento, e não existe rota `default`, como esperado numa rede sem gateway.
+ 
+ 
+### 5.3 g1-pc3-vm2 (192.168.26.22/28)
+ 
+A `g1-pc3-vm2` é clone da `g1-pc3-vm1`, então já herdou o `00-installer-config.yaml` e a desativação do cloud-init. Só o IP foi trocado.
+ 
+```bash
+$ sudo sed -i 's/192.168.26.21/192.168.26.22/' /etc/netplan/00-installer-config.yaml
+$ sudo cat /etc/netplan/00-installer-config.yaml
+network:
+  version: 2
+  renderer: networkd
+  ethernets:
+    enp0s3:
+      dhcp4: false
+      addresses:
+        - 192.168.26.22/28
+$ ip -4 addr show enp0s3
+2: enp0s3: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc fq_codel state UP group default qlen 1000
+    inet 192.168.26.22/28 brd 192.168.26.31 scope global enp0s3
+       valid_lft forever preferred_lft forever
+$ ip route
+192.168.26.16/28 dev enp0s3 proto kernel scope link src 192.168.26.22
+```
+ 
+Como na vm1, o endereço de broadcast (`192.168.26.31`) confere com o planejamento e não existe rota `default`.
+ 
+![Netplan da g1-pc3-vm2](imagens/g1-pc3-vm2_netplan.png)
+![IP e rota da g1-pc3-vm2](imagens/g1-pc3-vm2_ip_addr.png)
+ 
+### 5.4 Primeiro teste entre as VMs do PC3
+ 
+```bash
+administrador@g1-pc3-vm2:~$ ping -c 3 192.168.26.21
+PING 192.168.26.21 (192.168.26.21) 56(84) bytes of data.
+64 bytes from 192.168.26.21: icmp_seq=1 ttl=64 time=12.0 ms
+64 bytes from 192.168.26.21: icmp_seq=2 ttl=64 time=2.75 ms
+64 bytes from 192.168.26.21: icmp_seq=3 ttl=64 time=0.767 ms
+ 
+--- 192.168.26.21 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2003ms
+rtt min/avg/max/mdev = 0.767/5.186/12.046/4.917 ms
+```
+ 
+O `ttl=64` chega sem ser decrementado, porque o pacote não passa por nenhum roteador: as duas VMs estão no mesmo segmento /28.
+ 
+![Ping da VM6 para a VM5](imagens/g1-pc3-vm2_ping_vm5.png)
+ 
 ---
 
-## 6. PC4 (Vivian Pontes)
+## 6. PC4 
 
 <!-- Vivian Pontes: placa usada na ponte, cat do netplan, ip addr e ip route das suas duas VMs. -->
 
@@ -184,9 +282,9 @@ Netplan da VM4 conferido depois de um novo reboot, já com o cloud-init desativa
 | --- | --- | --- | --- | --- |
 | g1-pc1-vm1 | | | | |
 | g1-pc1-vm2 | | | | |
-| g1-pc2-vm1 | 192.168.26.19/28 | 192.168.26.31 | sim | [imagem](imagens/g1-pc2-vm1_ip_addr.png) |
-| g1-pc2-vm2 | 192.168.26.20/28 | 192.168.26.31 | sim | [imagem](imagens/g1-pc2-vm2_ip_addr.png) |
-| g1-pc3-vm1 | | | | |
-| g1-pc3-vm2 | | | | |
+| g1-pc2-vm1 | 192.168.26.19/28 | 192.168.26.31 | Sim | [imagem](imagens/g1-pc2-vm1_ip_addr.png) |
+| g1-pc2-vm2 | 192.168.26.20/28 | 192.168.26.31 | Sim | [imagem](imagens/g1-pc2-vm2_ip_addr.png) |
+| g1-pc3-vm1 | 192.168.26.21/28 | 192.168.26.31	| Sim | X
+| g1-pc3-vm2 | 192.168.26.22/28 | 192.168.26.31	| Sim | X
 | g1-pc4-vm1 | | | | |
 | g1-pc4-vm2 | | | | |

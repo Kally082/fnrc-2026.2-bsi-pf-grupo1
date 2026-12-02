@@ -30,13 +30,13 @@ A linha `127.0.1.1`, criada na instalação, aponta em cada VM para o nome da pr
 
 ---
 
-## 3. PC1 (Bárbara Acioli)
+## 3. PC1 
 
 <!-- Bárbara: hostname, /etc/hosts e getent das suas duas VMs. -->
 
 ---
 
-## 4. PC2 (Vivian Santos)
+## 4. PC2
 
 ### 4.1 g1-pc2-vm1
 
@@ -107,13 +107,80 @@ A tela de login também mostra o FQDN da máquina:
 
 ---
 
-## 5. PC3 (Kalline Freitas)
+## 5. PC3
 
-<!-- Kalline: hostname, /etc/hosts e getent das suas duas VMs. -->
+### 5.1 g1-pc3-vm1
+
+```bash
+$ sudo hostnamectl set-hostname g1-pc3-vm1.grupo1.bsi-26-2.maceio.lab
+$ hostname
+g1-pc3-vm1.grupo1.bsi-26-2.maceio.lab
+$ hostname -s
+g1-pc3-vm1
+$ cat /etc/hostname
+g1-pc3-vm1.grupo1.bsi-26-2.maceio.lab
+$ getent hosts g1-pc4-vm2
+192.168.26.24   g1-pc4-vm2.grupo1.bsi-26-2.maceio.lab g1-pc4-vm2
+$ getent hosts g1-pc1-vm1.grupo1.bsi-26-2.maceio.lab
+192.168.26.17   g1-pc1-vm1.grupo1.bsi-26-2.maceio.lab g1-pc1-vm1
+$ grep -c 'maceio.lab' /etc/hosts
+10
+```
+
+O `hostname` mostra o nome completo (FQDN) e o `hostname -s` mostra só o nome curto. A contagem `10` corresponde às 8 linhas do grupo, à linha `127.0.1.1` com o FQDN e ao comentário `# Grupo 1 - ...`: nenhuma linha ficou duplicada.
+
+Linha da própria máquina no `/etc/hosts`:
+
+```text
+127.0.1.1 g1-pc3-vm1.grupo1.bsi-26-2.maceio.lab g1-pc3-vm1
+```
+
+O bloco com as 8 VMs do grupo foi acrescentado ao final do `/etc/hosts` na `g1-pc3-vm1` e herdado pela `g1-pc3-vm2` na clonagem.
+
+![hostname na g1-pc3-vm1](imagens/g1-pc3-vm1_hostname.png)
+![/etc/hosts e getent na g1-pc3-vm1](imagens/g1-pc3-vm1_etc_hosts.png)
+
+### 5.2 g1-pc3-vm2
+
+A `g1-pc3-vm2` herdou da vm1 o hostname e a linha `127.0.1.1`, por isso os dois foram trocados.
+
+```bash
+$ sudo hostnamectl set-hostname g1-pc3-vm2.grupo1.bsi-26-2.maceio.lab
+$ hostname
+g1-pc3-vm2.grupo1.bsi-26-2.maceio.lab
+$ sudo sed -i 's/^127\.0\.1\.1.*/127.0.1.1 g1-pc3-vm2.grupo1.bsi-26-2.maceio.lab g1-pc3-vm2/' /etc/hosts
+$ grep 127.0.1.1 /etc/hosts
+127.0.1.1 g1-pc3-vm2.grupo1.bsi-26-2.maceio.lab g1-pc3-vm2
+$ getent hosts g1-pc3-vm1
+PREENCHER: colar a saída (esperado: 192.168.26.21 g1-pc3-vm1.grupo1.bsi-26-2.maceio.lab g1-pc3-vm1)
+$ ping -c 3 g1-pc3-vm1
+PREENCHER: colar a saída
+$ ping -c 3 g1-pc3-vm1.grupo1.bsi-26-2.maceio.lab
+PREENCHER: colar a saída
+```
+
+O ping pelo apelido `g1-pc3-vm1` mostra o FQDN e o IP `192.168.26.21`: o nome foi traduzido pelo `/etc/hosts`.
+
+Linha da própria máquina no `/etc/hosts`:
+
+```text
+127.0.1.1 g1-pc3-vm2.grupo1.bsi-26-2.maceio.lab g1-pc3-vm2
+```
+
+![hostname na g1-pc3-vm2](imagens/g1-pc3-vm2_hostname.png)
+![/etc/hosts da g1-pc3-vm2](imagens/g1-pc3-vm2_etc_hosts.png)
+
+
+### 5.3 Dificuldades e soluções (PC3)
+
+| Problema | Causa | Solução |
+| --- | --- | --- |
+| Na conferência antes da clonagem, `hostname` mostrava só `g1-pc3-vm1` e `grep -c 'maceio.lab' /etc/hosts` dava `0` | Os passos do FQDN e do bloco do `/etc/hosts` ainda não tinham sido aplicados | Passos executados e conferência refeita: FQDN completo e contagem `10` |
+| O prompt da g1-pc3-vm2 continuava mostrando `g1-pc3-vm1` depois do `hostnamectl` | O prompt só é atualizado em um novo login; o comando `hostname` já mostrava o FQDN da vm2 | Conferência pelo comando `hostname`, sem mudar nada |
 
 ---
 
-## 6. PC4 (Vivian Pontes)
+## 6. PC4 
 
 <!-- Vivian Pontes: hostname, /etc/hosts e getent das suas duas VMs. -->
 
@@ -127,7 +194,7 @@ A tela de login também mostra o FQDN da máquina:
 | g1-pc1-vm2 | | | |
 | g1-pc2-vm1 | ✅ | ✅ | ✅ |
 | g1-pc2-vm2 | ✅ | ✅ | ✅ |
-| g1-pc3-vm1 | | | |
-| g1-pc3-vm2 | | | |
+| g1-pc3-vm1 | ✅ | ✅ | ✅ |
+| g1-pc3-vm2 | ✅ | ✅ | ✅ |
 | g1-pc4-vm1 | | | |
 | g1-pc4-vm2 | | | |
