@@ -1,13 +1,11 @@
 # Projeto Final — Fundamentos de Redes de Computadores (BSI 2026.02)
 
-<<<<<<< HEAD
 ## 1. Identificação
 
 - Disciplina: Fundamentos de Redes de Computadores - BSI 4º Período
 - Professor: Alaelson Jatobá
 - Grupo: 1
 - Integrantes: Bárbara Millena Moura Acioli, Kalline dos Santos Freitas, Vivian Costa Pontes, Vivian Natanaeli Lopes dos Santos
-=======
 **Grupo 1** · Rede `192.168.26.16/28` (máscara `255.255.255.240`, broadcast `192.168.26.31`) · Domínio `grupo1.bsi-26-2.maceio.lab`
 
 Instituto Federal de Alagoas (IFAL) — Campus Maceió · Bacharelado em Sistemas de Informação · Professor: Alaelson
@@ -18,7 +16,7 @@ Rede virtualizada com 8 VMs Ubuntu Server 22.04 LTS distribuídas em 4 PCs do la
 
 | Integrante | Usuário Linux | PC | VMs | IPs | GitHub |
 | --- | --- | --- | --- | --- | --- |
-| Bárbara Acioli | `barbara.acioli` | PC1 | `g1-pc1-vm1`, `g1-pc1-vm2` | .17, .18 | `@<usuario>` |
+| Bárbara Acioli | `barbara.acioli` | PC1 | `g1-pc1-vm1`, `g1-pc1-vm2` | .17, .18 | `@<barbaramacioli>` |
 | Vivian Santos | `vivian.santos` | PC2 | `g1-pc2-vm1`, `g1-pc2-vm2` | .19, .20 | `@vivski` |
 | Kalline Freitas | `kalline.freitas` | PC3 | `g1-pc3-vm1`, `g1-pc3-vm2` | .21, .22 | `@<usuario>` |
 | Vivian Pontes | `vivian.pontes` | PC4 | `g1-pc4-vm1`, `g1-pc4-vm2` | .23, .24 | `@<usuario>` |
@@ -80,4 +78,3 @@ Cada integrante configura as 2 VMs do próprio PC, documenta essas VMs e envia a
 ## Topologia
 
 ![Topologia do Grupo 1](imagens/topologia-grupo1.png)
->>>>>>> origin
