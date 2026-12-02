@@ -50,9 +50,113 @@ network:
 
 ## 3. PC1 
 
-<!-- Bárbara: placa usada na ponte, cat do netplan, ip addr e ip route das suas duas VMs. -->
+### 3.1 VirtualBox
+
+Nas duas VMs do PC1: Configurações → Rede → Adaptador 1 → Ligado a **Placa em modo Bridge** → Nome **Realtek PCIe GbE Family Controller**, a placa Ethernet do PC. A placa *VirtualBox Host-Only Ethernet Adapter* (192.168.56.1) não foi usada, porque é uma rede interna do VirtualBox e não sai para o switch.
+
+```text
+PS C:\Users\barba> ipconfig /all
+Adaptador Ethernet Ethernet:
+   Estado da mídia . . . . . : mídia desconectada
+   Descrição . . . . . . . . : Realtek PCIe GbE Family Controller
+   Endereço Físico . . . . . : 04-7C-16-4A-64-4F
+```
+
+O MAC físico do PC (`04-7C-16-4A-64-4F`) é diferente dos MACs das VMs (`08:00:27:...`): no switch, cada VM aparece como uma máquina independente. No momento dos prints o PC estava fora do laboratório, sem cabo (*mídia desconectada*). Mesmo assim, as duas VMs se comunicam, porque o VirtualBox as liga pela mesma ponte dentro do PC.
+
+![ipconfig do PC1](imagens/pc1_ipconfig.png)
+![Placa em modo Bridge no PC1](imagens/pc1_virtualbox_bridge.png)
 
 ---
+
+### 2.2 g1-pc1-vm1 (192.168.26.17/28)
+
+O Netplan foi preparado ainda em NAT, com acesso por SSH, e só passou a valer no boot seguinte, já em Placa em modo Bridge. O arquivo original `50-cloud-init.yaml` foi substituído por `00-installer-config.yaml`, e o cloud-init foi impedido de recriar a rede.
+
+```bash
+$ ls /etc/netplan/
+00-installer-config.yaml
+$ sudo cat /etc/netplan/00-installer-config.yaml
+network:
+  version: 2
+  renderer: networkd
+  ethernets:
+    enp0s3:
+      dhcp4: false
+      addresses:
+        - 192.168.26.17/28
+$ cat /etc/cloud/cloud.cfg.d/99-disable-network-config.cfg
+network: {config: disabled}
+$ ip -c -4 addr show enp0s3
+2: enp0s3: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc fq_codel state UP group default qlen 1000
+    inet 192.168.26.17/28 brd 192.168.26.31 scope global enp0s3
+       valid_lft forever preferred_lft forever
+$ ip route
+192.168.26.16/28 dev enp0s3 proto kernel scope link src 192.168.26.17
+```
+
+O endereço de broadcast (`192.168.26.31`) confere com o planejamento, e não existe rota `default`, como esperado numa rede sem gateway.
+
+Arquivo no repositório: `configs/netplan/g1-pc1-vm1.yaml`
+
+![Netplan da g1-pc1-vm1](imagens/g1-pc1-vm1_netplan.png)
+![IP da g1-pc1-vm1](imagens/g1-pc1-vm1_ip_addr.png)
+
+### 3.3 g1-pc1-vm2 (192.168.26.18/28)
+
+```bash
+$ ls /etc/netplan/
+00-installer-config.yaml
+$ sudo cat /etc/netplan/00-installer-config.yaml
+network:
+  version: 2
+  renderer: networkd
+  ethernets:
+    enp0s3:
+      dhcp4: false
+      addresses:
+        - 192.168.26.18/28
+$ cat /etc/cloud/cloud.cfg.d/99-disable-network-config.cfg
+network: {config: disabled}
+$ ip -c -4 addr show enp0s3
+2: enp0s3: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc fq_codel state UP group default qlen 1000
+    inet 192.168.26.18/28 brd 192.168.26.31 scope global enp0s3
+$ ip route
+192.168.26.16/28 dev enp0s3 proto kernel scope link src 192.168.26.18
+```
+
+Arquivo no repositório: `configs/netplan/g1-pc1-vm2.yaml`
+
+![Netplan da g1-pc1-vm2](imagens/g1-pc1-vm2_netplan.png)
+![IP da g1-pc1-vm2](imagens/g1-pc1-vm2_ip_addr.png)
+
+### 3.4 Primeiro teste entre as VMs do PC1
+
+```bash
+administrador@g1-pc1-vm2:~$ ping -c 3 192.168.26.17
+PING 192.168.26.17 (192.168.26.17) 56(84) bytes of data.
+64 bytes from 192.168.26.17: icmp_seq=1 ttl=64 time=1.55 ms
+64 bytes from 192.168.26.17: icmp_seq=2 ttl=64 time=0.922 ms
+64 bytes from 192.168.26.17: icmp_seq=3 ttl=64 time=0.813 ms
+
+--- 192.168.26.17 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2002ms
+```
+
+O `ttl=64` chega sem ser decrementado, porque o pacote não passa por nenhum roteador: as duas VMs estão no mesmo segmento /28.
+
+![Ping da vm2 para a vm1](imagens/g1-pc1-vm2_ping_vm1.png)
+
+
+### 3.5 Dificuldades e soluções (PC1)
+
+| Problema | Causa | Solução |
+| --- | --- | --- |
+| Arquivo Netplan com outro nome (`50-cloud-init.yaml`) | O arquivo é gerado pelo cloud-init, que pode recriá-lo no boot | Substituído por `00-installer-config.yaml` (com backup) e cloud-init desativado para rede com `network: {config: disabled}` antes do primeiro reboot |
+| `Permission denied` ao ler o Netplan | Arquivo com `chmod 600`, do root | Leitura com `sudo cat` |
+| Console do VirtualBox não aceita colar o YAML e o bloco do `/etc/hosts` | Console de texto sem área de transferência | Arquivos escritos por SSH (redirecionamento de porta no NAT) e validados com `sudo netplan generate` antes da troca para bridge |
+| SSH pelo `127.0.0.1` parou após a troca para bridge | O redirecionamento de porta só existe no NAT | Netplan, hostname e `/etc/hosts` preparados antes da troca; o IP fixo passou a valer no boot seguinte |
+| Placa Realtek com *mídia desconectada* fora do laboratório | PC sem cabo de rede | As VMs do mesmo PC se comunicam pela ponte interna; com o cabo no laboratório, alcançam os outros PCs |
 
 ## 4. PC2 
 
