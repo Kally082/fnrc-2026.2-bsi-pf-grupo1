@@ -30,9 +30,75 @@ A linha `127.0.1.1`, criada na instalação, aponta em cada VM para o nome da pr
 
 ---
 
-## 3. PC1 
+## 3. PC1
 
-<!-- Bárbara: hostname, /etc/hosts e getent das suas duas VMs. -->
+### 3.1 g1-pc1-vm1
+
+```bash
+$ sudo hostnamectl set-hostname g1-pc1-vm1.grupo1.bsi-26-2.maceio.lab
+$ hostname
+g1-pc1-vm1.grupo1.bsi-26-2.maceio.lab
+$ getent hosts g1-pc1-vm2
+192.168.26.18   g1-pc1-vm2.grupo1.bsi-26-2.maceio.lab g1-pc1-vm2
+```
+
+Linha da própria máquina no `/etc/hosts`:
+
+```text
+127.0.1.1 g1-pc1-vm1.grupo1.bsi-26-2.maceio.lab g1-pc1-vm1
+```
+
+![/etc/hosts da g1-pc1-vm1](imagens/g1-pc1-vm1_etc_hosts.png)
+![hostname e getent na g1-pc1-vm1](imagens/g1-pc1-vm1_hostname_getent.png)
+
+### 3.2 g1-pc1-vm2
+
+```bash
+$ sudo hostnamectl set-hostname g1-pc1-vm2.grupo1.bsi-26-2.maceio.lab
+$ hostname
+g1-pc1-vm2.grupo1.bsi-26-2.maceio.lab
+$ getent hosts g1-pc1-vm1
+192.168.26.17   g1-pc1-vm1.grupo1.bsi-26-2.maceio.lab g1-pc1-vm1
+$ ping -c 3 g1-pc1-vm1
+PING g1-pc1-vm1.grupo1.bsi-26-2.maceio.lab (192.168.26.17) 56(84) bytes of data.
+64 bytes from g1-pc1-vm1.grupo1.bsi-26-2.maceio.lab (192.168.26.17): icmp_seq=1 ttl=64 time=1.04 ms
+64 bytes from g1-pc1-vm1.grupo1.bsi-26-2.maceio.lab (192.168.26.17): icmp_seq=2 ttl=64 time=0.873 ms
+64 bytes from g1-pc1-vm1.grupo1.bsi-26-2.maceio.lab (192.168.26.17): icmp_seq=3 ttl=64 time=0.794 ms
+
+--- g1-pc1-vm1.grupo1.bsi-26-2.maceio.lab ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2002ms
+$ ping -c 3 g1-pc1-vm1.grupo1.bsi-26-2.maceio.lab
+PING g1-pc1-vm1.grupo1.bsi-26-2.maceio.lab (192.168.26.17) 56(84) bytes of data.
+64 bytes from g1-pc1-vm1.grupo1.bsi-26-2.maceio.lab (192.168.26.17): icmp_seq=1 ttl=64 time=1.08 ms
+64 bytes from g1-pc1-vm1.grupo1.bsi-26-2.maceio.lab (192.168.26.17): icmp_seq=2 ttl=64 time=0.860 ms
+64 bytes from g1-pc1-vm1.grupo1.bsi-26-2.maceio.lab (192.168.26.17): icmp_seq=3 ttl=64 time=0.906 ms
+
+--- g1-pc1-vm1.grupo1.bsi-26-2.maceio.lab ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2003ms
+```
+
+O ping pelo apelido `g1-pc1-vm1` mostra o FQDN e o IP `192.168.26.17`: o nome foi traduzido pelo `/etc/hosts`.
+
+Linha da própria máquina no `/etc/hosts`:
+
+```text
+127.0.1.1 g1-pc1-vm2.grupo1.bsi-26-2.maceio.lab g1-pc1-vm2
+```
+
+![/etc/hosts da g1-pc1-vm2](imagens/g1-pc1-vm2_etc_hosts.png)
+![Ping por apelido e FQDN](imagens/g1-pc1-vm2_ping_nomes.png)
+
+A tela de login também mostra o FQDN da máquina:
+
+![Tela de login com o FQDN](imagens/g1-pc1-vm2_tela_login.png)
+
+### 3.3 Dificuldades e soluções (PC1)
+
+| Problema | Causa | Solução |
+| --- | --- | --- |
+| A g1-pc1-vm2 ligou com o nome `g1-pc1-vm1` | Ela é um clone da vm1 e herdou o hostname e a linha 127.0.1.1 | `hostnamectl set-hostname` com o FQDN da vm2 e `sed` na linha 127.0.1.1 do `/etc/hosts` |
+| O prompt continuou com o nome antigo depois do `hostnamectl` | O shell aberto lê o nome só ao iniciar | `exec bash` (ou sair e entrar de novo) |
+| Não dava para colar o bloco das 8 máquinas no console do VirtualBox | O console da VM não aceita colar | Bloco colado por SSH a partir do PowerShell (porta 2222/2223 no NAT), antes de mudar para Bridge |
 
 ---
 

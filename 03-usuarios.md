@@ -48,7 +48,7 @@ Os usuários foram criados ainda em NAT, antes da clonagem. Nas VMs clonadas, el
 
 ### 3.1 g1-pc1-vm1
 
-~~~bash
+```bash
 $ getent passwd barbara.acioli vivian.santos kalline.freitas vivian.pontes
 barbara.acioli:x:1001:1001::/home/barbara.acioli:/bin/bash
 vivian.santos:x:1002:1002::/home/vivian.santos:/bin/bash
@@ -60,7 +60,7 @@ barbara.acioli
 kalline.freitas
 vivian.pontes
 vivian.santos
-~~~
+```
 
 ![Usuários na g1-pc1-vm1](imagens/g1-pc1-vm1_usuarios.png)
 
@@ -68,7 +68,7 @@ vivian.santos
 
 A `g1-pc1-vm2` é um clone completo da `g1-pc1-vm1`, criado antes dos usuários. Por isso as contas foram criadas separadamente nela, com os mesmos nomes e UIDs.
 
-~~~bash
+```bash
 $ getent passwd barbara.acioli vivian.santos kalline.freitas vivian.pontes
 barbara.acioli:x:1001:1001::/home/barbara.acioli:/bin/bash
 vivian.santos:x:1002:1002::/home/vivian.santos:/bin/bash
@@ -80,7 +80,7 @@ barbara.acioli
 kalline.freitas
 vivian.pontes
 vivian.santos
-~~~
+```
 
 ![Usuários na g1-pc1-vm2](imagens/g1-pc1-vm2_usuarios.png)
 
@@ -88,7 +88,7 @@ vivian.santos
 
 Login direto na g1-pc1-vm2 com o usuário `barbara.acioli` e a senha combinada:
 
-~~~text
+```text
 g1-pc1-vm2.grupo1.bsi-26-2.maceio.lab login: barbara.acioli
 Password:
 Welcome to Ubuntu 22.04.5 LTS
@@ -97,7 +97,7 @@ barbara.acioli@g1-pc1-vm2:~$ whoami; hostname; pwd
 barbara.acioli
 g1-pc1-vm2.grupo1.bsi-26-2.maceio.lab
 /home/barbara.acioli
-~~~
+```
 
 ![Login como barbara.acioli na g1-pc1-vm2](imagens/g1-pc1-vm2_login_barbara.png)
 
@@ -105,7 +105,7 @@ g1-pc1-vm2.grupo1.bsi-26-2.maceio.lab
 
 Na seção 4 do `validacao-pf.sh`, os 12 itens de usuários (existe, diretório e shell, para cada uma das 4 contas) passaram nas duas VMs do PC1.
 
-~~~bash
+```bash
 $ sudo bash validacao-pf.sh > validacao-$(hostname -s).txt 2>&1
 $ grep -iE "barbara|vivian|kalline" validacao-$(hostname -s).txt
 [PASSOU] Usuário 'barbara.acioli' existe
@@ -113,7 +113,7 @@ $ grep -iE "barbara|vivian|kalline" validacao-$(hostname -s).txt
 [PASSOU] Shell de 'barbara.acioli' é /bin/bash
 ...
 [PASSOU] Shell de 'vivian.pontes' é /bin/bash
-~~~
+```
 
 ![Validação de usuários na g1-pc1-vm1](imagens/g1-pc1-vm1_validacao_usuarios.png)
 
