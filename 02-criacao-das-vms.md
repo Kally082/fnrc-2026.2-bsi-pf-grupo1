@@ -101,17 +101,17 @@ IPv4 address for enp0s3: 192.168.26.17/28
 
 Como o console do VirtualBox não permite colar texto, configurei um redirecionamento de porta no NAT (Configurações → Rede → Avançado → Redirecionamento de Portas: TCP, `127.0.0.1:2222` → porta `22` da VM) e acessei pelo PowerShell:
 
-~~~powershell
+```powershell
 ssh -p 2222 administrador@127.0.0.1
-~~~
+```
 
 Ainda em NAT, com internet:
 
-~~~bash
+```bash
 sudo apt update && sudo apt install -y net-tools traceroute
 wget https://raw.githubusercontent.com/alaelson/fnrc_bsi_2026.2/main/projeto-final/validacao-pf.sh
 ls -l validacao-pf.sh && which ifconfig traceroute
-~~~
+```
 
 ![preparação](imagens/g1-pc1-vm1_rede_nat.png)
 ![apt install](imagens/g1-pc1-vm1_apt_history.png)
@@ -124,17 +124,17 @@ VM desligada com `sudo shutdown now` e memória reduzida para **512 MB** em Conf
 
 Com 512 MB a VM entrou em *kernel panic* no boot (`System is deadlocked on memory`), porque não havia memória para descompactar o initrd padrão. Solução: ligar temporariamente com 1024 MB, gerar um initrd só com os módulos que a VM usa e voltar para 512 MB:
 
-~~~bash
+```bash
 sudo sed -i 's/^MODULES=most/MODULES=dep/' /etc/initramfs-tools/initramfs.conf
 sudo update-initramfs -u
 ls -lh /boot/initrd.img-*
-~~~
+```
 
 Conferência com 512 MB:
 
-~~~bash
+```bash
 free -h   # Mem: total 454Mi · Swap: 2.0Gi
-~~~
+```
 
 ![memoria reduzida virtual box](imagens/g1-pc1-vm1_memoria_512mb.png)
 ![memoria reduzida linux](imagens/g1-pc1-vm1_free.png)
@@ -148,18 +148,18 @@ free -h   # Mem: total 454Mi · Swap: 2.0Gi
 
 ### 3.7 Identidade própria da g1-pc2-vm2
 
-~~~bash
+```bash
 ssh -p 2223 administrador@127.0.0.1
 sudo hostnamectl set-hostname g1-pc1-vm2
 sudo sed -i 's/g1-pc1-vm1/g1-pc1-vm2/g' /etc/hosts
 hostname          # g1-pc1-vm2
 cat /etc/hosts    # 127.0.1.1 g1-pc1-vm2
 exec bash         # atualiza o prompt
-~~~
+```
 
 O MAC novo veio do próprio clone. Mas o clone também copia o **machine-id** e as **chaves de host SSH** da vm1, então os dois foram gerados de novo na vm2:
 
-~~~bash
+```bash
 # antes: igual ao da vm1
 cat /etc/machine-id            # 0e57f439d5f4424fb84ce1bf9415b232
 
@@ -173,7 +173,7 @@ sudo reboot
 # depois: machine-id próprio e SSH ativo
 cat /etc/machine-id            # 0eb83b328d6940b389475669d65ce5ca
 systemctl status ssh --no-pager | head -5   # active (running)
-~~~
+```
 
 | Identidade | g1-pc1-vm1 | g1-pc1-vm2 |
 | --- | --- | --- |
@@ -190,9 +190,9 @@ systemctl status ssh --no-pager | head -5   # active (running)
 
 O Oracle VirtualBox Extension Pack já estava instalado no PC1. Conferência pelo PowerShell:
 
-~~~powershell
+```powershell
 & "C:\Program Files\Oracle\VirtualBox\VBoxManage.exe" list extpacks
-~~~
+```
 
 Saída: `Extension Packs: 1`, `Oracle VirtualBox Extension Pack`, versão **7.2.8** (r173730), `Usable: true`. As VMs do projeto usam só recursos do pacote base (NAT, Placa em modo Bridge e disco VDI), então o Extension Pack não interfere na configuração delas.
 
