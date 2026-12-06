@@ -1,264 +1,1626 @@
-# Roteiro de testes — comunicação entre g1-pc1-vm1 e g1-pc3-vm1
+# Roteiro de testes — Grupo 1
 
-Este roteiro mostra, passo a passo, como duas máquinas de **computadores diferentes** se comunicam na rede do Grupo 1: por **ping**, pelo **nome** e por **SSH**. Cada passo traz o comando, o que ele faz e a resposta esperada.
+## Objetivo
 
-| Máquina | PC | Integrante | Usuário | IP | FQDN |
-| --- | --- | --- | --- | --- | --- |
-| **A** · g1-pc1-vm1 | PC1 | Bárbara Acioli | `barbara.acioli` | 192.168.26.17/28 | g1-pc1-vm1.grupo1.bsi-26-2.maceio.lab |
-| **B** · g1-pc3-vm1 | PC3 | Kalline Freitas | `kalline.freitas` | 192.168.26.21/28 | g1-pc3-vm1.grupo1.bsi-26-2.maceio.lab |
+Validar a comunicação por ping e SSH entre combinações das oito VMs dos quatro computadores físicos e executar o script de validação em cada VM. Não é necessário testar todas contra todas.
 
-Rede do grupo `192.168.26.16/28`, sem gateway e sem DNS: as máquinas falam direto entre si, e os nomes são traduzidos pelo `/etc/hosts`.
+Rede: `192.168.26.16/28`; máscara: `255.255.255.240`; broadcast: `192.168.26.31`. Sem gateway e sem DNS; resolução local por `/etc/hosts`.
 
-Para registrar as evidências, tire um print ao final de cada teste e salve em `imagens/` com o nome indicado.
+## 1. Identificação das máquinas
 
----
+| PC | VM | Usuário | IP | FQDN |
+|---|---|---|---|---|
+| PC1 | `g1-pc1-vm1` | `barbara.acioli` | `192.168.26.17/28` | `g1-pc1-vm1.grupo1.bsi-26-2.maceio.lab` |
+| PC1 | `g1-pc1-vm2` | `barbara.acioli` | `192.168.26.18/28` | `g1-pc1-vm2.grupo1.bsi-26-2.maceio.lab` |
+| PC2 | `g1-pc2-vm1` | `vivian.santos` | `192.168.26.19/28` | `g1-pc2-vm1.grupo1.bsi-26-2.maceio.lab` |
+| PC2 | `g1-pc2-vm2` | `vivian.santos` | `192.168.26.20/28` | `g1-pc2-vm2.grupo1.bsi-26-2.maceio.lab` |
+| PC3 | `g1-pc3-vm1` | `kalline.freitas` | `192.168.26.21/28` | `g1-pc3-vm1.grupo1.bsi-26-2.maceio.lab` |
+| PC3 | `g1-pc3-vm2` | `kalline.freitas` | `192.168.26.22/28` | `g1-pc3-vm2.grupo1.bsi-26-2.maceio.lab` |
+| PC4 | `g1-pc4-vm1` | `vivian.pontes` | `192.168.26.23/28` | `g1-pc4-vm1.grupo1.bsi-26-2.maceio.lab` |
+| PC4 | `g1-pc4-vm2` | `vivian.pontes` | `192.168.26.24/28` | `g1-pc4-vm2.grupo1.bsi-26-2.maceio.lab` |
 
-## 0. Antes de começar
+**Atenção:** confirme a distribuição dos IPs com o Netplan antes de executar. Os IPs .17 e .21 constam explicitamente do roteiro original; os demais seguem a sequência proposta na revisão anterior.
 
-As duas VMs precisam estar **ligadas**, em **Placa em Ponte** na placa com cabo do PC do laboratório, e com login feito (como `administrador`). Rode nas **duas** máquinas:
+## 2. Preparação do ambiente (todos os PCs)
+
+Em cada PC físico (PC1, PC2, PC3 e PC4):
+
+1. Conecte o cabo de rede do laboratório e certifique-se de que os PCs participam da mesma rede local.
+2. No VirtualBox, com cada VM desligada, acesse Configurações → Rede → Adaptador 1. Habilite a placa, escolha Placa em Ponte (Bridge), selecione a interface Ethernet do PC atual e confira se a opção Cabo conectado está marcada.
+3. Ligue as duas VMs e entre no console de cada uma como `administrador`. Mantenha as oito VMs ligadas durante os testes.
+4. Não execute os comandos abaixo no PowerShell/Windows; execute no terminal do Ubuntu de cada VM.
+
+### 2.1. Conferir a configuração local das oito VMs
+
+Em PC1/VM1, PC1/VM2, PC2/VM1, PC2/VM2, PC3/VM1, PC3/VM2, PC4/VM1 e PC4/VM2, separadamente, execute:
 
 ```bash
 hostname
+hostname -f
 ip -c -4 addr show enp0s3
+ip route
 grep g1- /etc/hosts
+systemctl is-active ssh
+ss -ltn
 ```
 
-| Comando | O que faz | Resposta esperada |
-| --- | --- | --- |
-| `hostname` | Mostra o nome da máquina | `g1-pc1-vm1.grupo1.bsi-26-2.maceio.lab` (A) ou `g1-pc3-vm1.grupo1.bsi-26-2.maceio.lab` (B) |
-| `ip -c -4 addr show enp0s3` | Mostra o IP da placa da VM | `inet 192.168.26.17/28 brd 192.168.26.31` (A) ou `inet 192.168.26.21/28 brd 192.168.26.31` (B) |
-| `grep g1- /etc/hosts` | Lista os nomes do grupo no `/etc/hosts` | 9 linhas: a `127.0.1.1` com o nome da própria VM e as 8 máquinas de `.17` a `.24`, todas com `grupo1.bsi-26-2.maceio.lab` |
+| Comando | O que verifica | Resultado esperado |
+|---|---|---|
+| `hostname` | Nome configurado | Nome curto ou completo da própria VM |
+| `hostname -f` | Nome completo resolvido | FQDN da própria VM conforme tabela |
+| `ip -c -4 addr show enp0s3` | IPv4 da interface | IP próprio com `/28` e broadcast `.31` |
+| `ip route` | Rota da rede | Rota direta para `192.168.26.16/28` pela interface; sem gateway padrão no ambiente final |
+| `grep g1- /etc/hosts` | Mapeamentos locais | As oito associações IP/FQDN/nome curto; pode haver uma entrada local adicional |
+| `systemctl is-active ssh` | Serviço SSH | `active` |
+| `ss -ltn` | Portas TCP em escuta | Porta 22 disponível em endereço acessível pela rede |
 
-Se alguma resposta for diferente, corrija antes de seguir (veja [Se algo falhar](#5-se-algo-falhar)).
+Se `enp0s3` não existir, use `ip -br link` para identificar a interface correta e adapte os comandos. Se for preciso corrigir o Netplan, confira o nome do arquivo com `ls /etc/netplan/` antes de editar e aplicar.
 
----
 
-## 1. Teste 1 — Comunicação via ping (IP)
+### 2.2. Conferir os nomes
 
-O **ping** usa o protocolo **ICMP**: manda um *echo request* e espera um *echo reply*. Se a resposta volta, o caminho entre as máquinas funciona (cabo, switch, Placa em Ponte, MAC e IP). Ele não precisa de usuário nem senha.
-
-### 1.1 Da A para a B (na g1-pc1-vm1)
-
-```bash
-ping -c 3 192.168.26.21
-```
-
-O que faz: manda 3 pacotes para o IP da g1-pc3-vm1 e para.
-
-**Resposta esperada:**
+Em todas as VMs, confira se `/etc/hosts` contém as oito associações abaixo (preserve as entradas locais existentes):
 
 ```text
-64 bytes from 192.168.26.21: icmp_seq=1 ttl=64 time=… ms
-64 bytes from 192.168.26.21: icmp_seq=2 ttl=64 time=… ms
-64 bytes from 192.168.26.21: icmp_seq=3 ttl=64 time=… ms
+192.168.26.17 g1-pc1-vm1.grupo1.bsi-26-2.maceio.lab g1-pc1-vm1
+192.168.26.18 g1-pc1-vm2.grupo1.bsi-26-2.maceio.lab g1-pc1-vm2
+192.168.26.19 g1-pc2-vm1.grupo1.bsi-26-2.maceio.lab g1-pc2-vm1
+192.168.26.20 g1-pc2-vm2.grupo1.bsi-26-2.maceio.lab g1-pc2-vm2
+192.168.26.21 g1-pc3-vm1.grupo1.bsi-26-2.maceio.lab g1-pc3-vm1
+192.168.26.22 g1-pc3-vm2.grupo1.bsi-26-2.maceio.lab g1-pc3-vm2
+192.168.26.23 g1-pc4-vm1.grupo1.bsi-26-2.maceio.lab g1-pc4-vm1
+192.168.26.24 g1-pc4-vm2.grupo1.bsi-26-2.maceio.lab g1-pc4-vm2
+```
 
---- 192.168.26.21 ping statistics ---
+## 3. Combinações de comunicação
+
+| Combinação | Máquina A | Máquina B |
+|---|---|---|
+| 1 | g1-pc1-vm1 | g1-pc3-vm2 |
+| 2 | g1-pc1-vm2 | g1-pc2-vm1 |
+| 3 | g1-pc2-vm2 | g1-pc4-vm1 |
+| 4 | g1-pc3-vm1 | g1-pc4-vm2 |
+
+Cada combinação é testada nos dois sentidos. Execute primeiro os pings e depois o SSH. Todos os comandos são executados no Ubuntu, não no Windows. Salve as evidências em `imagens/`.
+
+## 4. Teste 1 — Comunicação via ping
+
+### 4.1. Objetivo e preparação
+
+O ping utiliza ICMP para verificar se a máquina de destino responde pela rede. O teste por IP verifica conectividade; o teste por nome curto e FQDN verifica também a resolução de nomes. O `getent hosts` consulta a resolução configurada no sistema; neste laboratório, ela utiliza `/etc/hosts`.
+
+Todas as oito VMs devem estar ligadas em Bridge, com os IPs conferidos na seção 2. Execute os comandos no console local do Ubuntu como `administrador`, não no Windows nem dentro de uma sessão SSH. No destino, basta manter a VM ligada; não é necessário digitar um comando para responder ao ping.
+
+Exemplo de resposta esperada de um ping:
+
+```text
 3 packets transmitted, 3 received, 0% packet loss
 ```
 
-- `0% packet loss`: todas as respostas voltaram.
-- `ttl=64`: o pacote não passou por roteador, porque as duas VMs estão na mesma /28.
+`-c 3` limita o envio a três solicitações. O tempo de resposta e o TTL podem variar. Caso haja perda, registre e investigue antes de marcar o teste como aprovado. Cada comando deve ser executado separadamente, aguardando seu término.
 
-### 1.2 Ver o MAC descoberto (ARP)
+### 4.2. Ping 01 — g1-pc1-vm1 → g1-pc3-vm2
 
-```bash
-ip neigh
-```
+**Origem:** PC1, VM1 (`g1-pc1-vm1`). Responsável: `barbara.acioli`.
 
-O que faz: mostra a tabela ARP. Antes de mandar o ping, a VM perguntou na rede "quem tem o 192.168.26.21?" e guardou o MAC da resposta.
+**Destino:** PC3, VM2 (`g1-pc3-vm2`), IP `192.168.26.22`. Responsável: `kalline.freitas`.
 
-**Resposta esperada:** `192.168.26.21 dev enp0s3 lladdr 08:00:27:xx:xx:xx REACHABLE` (ou `STALE`). Se aparecer `FAILED`, a máquina B não respondeu na rede.
+**Passo 1 — Conferir a máquina de origem**
 
-### 1.3 Ver o caminho (traceroute)
+Onde executar: PC1, VM1 (`g1-pc1-vm1`), no console local.
 
 ```bash
-traceroute -n 192.168.26.21
+hostname -f
 ```
 
-O que faz: mostra os roteadores entre as duas máquinas.
+**Resultado esperado:** g1-pc1-vm1.grupo1.bsi-26-2.maceio.lab
 
-**Resposta esperada:** um único salto, `1  192.168.26.21  … ms`. Não há roteador no meio, a entrega é direta.
+**Passo 2 — Testar a comunicação pelo IP**
 
-### 1.4 Da B para a A (na g1-pc3-vm1)
+Onde executar: PC1, VM1 (`g1-pc1-vm1`), no console local.
+
+```bash
+ping -c 3 192.168.26.22
+```
+
+**Resultado esperado:** 3 pacotes recebidos, 0% de perda.
+
+**Passo 3 — Verificar a resolução do nome curto e completo**
+
+Onde executar: PC1, VM1 (`g1-pc1-vm1`), no console local.
+
+```bash
+getent hosts g1-pc3-vm2
+getent hosts g1-pc3-vm2.grupo1.bsi-26-2.maceio.lab
+```
+
+**Resultado esperado:** Ambos devem apresentar o IP `192.168.26.22` associado ao destino.
+
+**Passo 4 — Testar pelo nome curto**
+
+Onde executar: PC1, VM1 (`g1-pc1-vm1`), no console local.
+
+```bash
+ping -c 3 g1-pc3-vm2
+```
+
+**Resultado esperado:** O nome deve resolver para `192.168.26.22` e apresentar 0% de perda.
+
+**Passo 5 — Testar pelo FQDN**
+
+Onde executar: PC1, VM1 (`g1-pc1-vm1`), no console local.
+
+```bash
+ping -c 3 g1-pc3-vm2.grupo1.bsi-26-2.maceio.lab
+```
+
+**Resultado esperado:** O nome completo deve resolver para `192.168.26.22` e apresentar 0% de perda.
+
+**Passo 6 — Registrar a evidência:** tire prints no PC1, VM1 (`g1-pc1-vm1`) mostrando o hostname e os resultados. Salve como `imagens/g1-pc1-vm1_ping_g1-pc3-vm2.png`; se necessário, acrescente `_01`, `_02` ao nome.
+
+### 4.3. Ping 02 — g1-pc1-vm2 → g1-pc2-vm1
+
+**Origem:** PC1, VM2 (`g1-pc1-vm2`). Responsável: `barbara.acioli`.
+
+**Destino:** PC2, VM1 (`g1-pc2-vm1`), IP `192.168.26.19`. Responsável: `vivian.santos`.
+
+**Passo 1 — Conferir a máquina de origem**
+
+Onde executar: PC1, VM2 (`g1-pc1-vm2`), no console local.
+
+```bash
+hostname -f
+```
+
+**Resultado esperado:** g1-pc1-vm2.grupo1.bsi-26-2.maceio.lab
+
+**Passo 2 — Testar a comunicação pelo IP**
+
+Onde executar: PC1, VM2 (`g1-pc1-vm2`), no console local.
+
+```bash
+ping -c 3 192.168.26.19
+```
+
+**Resultado esperado:** 3 pacotes recebidos, 0% de perda.
+
+**Passo 3 — Verificar a resolução do nome curto e completo**
+
+Onde executar: PC1, VM2 (`g1-pc1-vm2`), no console local.
+
+```bash
+getent hosts g1-pc2-vm1
+getent hosts g1-pc2-vm1.grupo1.bsi-26-2.maceio.lab
+```
+
+**Resultado esperado:** Ambos devem apresentar o IP `192.168.26.19` associado ao destino.
+
+**Passo 4 — Testar pelo nome curto**
+
+Onde executar: PC1, VM2 (`g1-pc1-vm2`), no console local.
+
+```bash
+ping -c 3 g1-pc2-vm1
+```
+
+**Resultado esperado:** O nome deve resolver para `192.168.26.19` e apresentar 0% de perda.
+
+**Passo 5 — Testar pelo FQDN**
+
+Onde executar: PC1, VM2 (`g1-pc1-vm2`), no console local.
+
+```bash
+ping -c 3 g1-pc2-vm1.grupo1.bsi-26-2.maceio.lab
+```
+
+**Resultado esperado:** O nome completo deve resolver para `192.168.26.19` e apresentar 0% de perda.
+
+**Passo 6 — Registrar a evidência:** tire prints no PC1, VM2 (`g1-pc1-vm2`) mostrando o hostname e os resultados. Salve como `imagens/g1-pc1-vm2_ping_g1-pc2-vm1.png`; se necessário, acrescente `_01`, `_02` ao nome.
+
+### 4.4. Ping 03 — g1-pc2-vm1 → g1-pc1-vm2
+
+**Origem:** PC2, VM1 (`g1-pc2-vm1`). Responsável: `vivian.santos`.
+
+**Destino:** PC1, VM2 (`g1-pc1-vm2`), IP `192.168.26.18`. Responsável: `barbara.acioli`.
+
+**Passo 1 — Conferir a máquina de origem**
+
+Onde executar: PC2, VM1 (`g1-pc2-vm1`), no console local.
+
+```bash
+hostname -f
+```
+
+**Resultado esperado:** g1-pc2-vm1.grupo1.bsi-26-2.maceio.lab
+
+**Passo 2 — Testar a comunicação pelo IP**
+
+Onde executar: PC2, VM1 (`g1-pc2-vm1`), no console local.
+
+```bash
+ping -c 3 192.168.26.18
+```
+
+**Resultado esperado:** 3 pacotes recebidos, 0% de perda.
+
+**Passo 3 — Verificar a resolução do nome curto e completo**
+
+Onde executar: PC2, VM1 (`g1-pc2-vm1`), no console local.
+
+```bash
+getent hosts g1-pc1-vm2
+getent hosts g1-pc1-vm2.grupo1.bsi-26-2.maceio.lab
+```
+
+**Resultado esperado:** Ambos devem apresentar o IP `192.168.26.18` associado ao destino.
+
+**Passo 4 — Testar pelo nome curto**
+
+Onde executar: PC2, VM1 (`g1-pc2-vm1`), no console local.
+
+```bash
+ping -c 3 g1-pc1-vm2
+```
+
+**Resultado esperado:** O nome deve resolver para `192.168.26.18` e apresentar 0% de perda.
+
+**Passo 5 — Testar pelo FQDN**
+
+Onde executar: PC2, VM1 (`g1-pc2-vm1`), no console local.
+
+```bash
+ping -c 3 g1-pc1-vm2.grupo1.bsi-26-2.maceio.lab
+```
+
+**Resultado esperado:** O nome completo deve resolver para `192.168.26.18` e apresentar 0% de perda.
+
+**Passo 6 — Registrar a evidência:** tire prints no PC2, VM1 (`g1-pc2-vm1`) mostrando o hostname e os resultados. Salve como `imagens/g1-pc2-vm1_ping_g1-pc1-vm2.png`; se necessário, acrescente `_01`, `_02` ao nome.
+
+### 4.5. Ping 04 — g1-pc2-vm2 → g1-pc4-vm1
+
+**Origem:** PC2, VM2 (`g1-pc2-vm2`). Responsável: `vivian.santos`.
+
+**Destino:** PC4, VM1 (`g1-pc4-vm1`), IP `192.168.26.23`. Responsável: `vivian.pontes`.
+
+**Passo 1 — Conferir a máquina de origem**
+
+Onde executar: PC2, VM2 (`g1-pc2-vm2`), no console local.
+
+```bash
+hostname -f
+```
+
+**Resultado esperado:** g1-pc2-vm2.grupo1.bsi-26-2.maceio.lab
+
+**Passo 2 — Testar a comunicação pelo IP**
+
+Onde executar: PC2, VM2 (`g1-pc2-vm2`), no console local.
+
+```bash
+ping -c 3 192.168.26.23
+```
+
+**Resultado esperado:** 3 pacotes recebidos, 0% de perda.
+
+**Passo 3 — Verificar a resolução do nome curto e completo**
+
+Onde executar: PC2, VM2 (`g1-pc2-vm2`), no console local.
+
+```bash
+getent hosts g1-pc4-vm1
+getent hosts g1-pc4-vm1.grupo1.bsi-26-2.maceio.lab
+```
+
+**Resultado esperado:** Ambos devem apresentar o IP `192.168.26.23` associado ao destino.
+
+**Passo 4 — Testar pelo nome curto**
+
+Onde executar: PC2, VM2 (`g1-pc2-vm2`), no console local.
+
+```bash
+ping -c 3 g1-pc4-vm1
+```
+
+**Resultado esperado:** O nome deve resolver para `192.168.26.23` e apresentar 0% de perda.
+
+**Passo 5 — Testar pelo FQDN**
+
+Onde executar: PC2, VM2 (`g1-pc2-vm2`), no console local.
+
+```bash
+ping -c 3 g1-pc4-vm1.grupo1.bsi-26-2.maceio.lab
+```
+
+**Resultado esperado:** O nome completo deve resolver para `192.168.26.23` e apresentar 0% de perda.
+
+**Passo 6 — Registrar a evidência:** tire prints no PC2, VM2 (`g1-pc2-vm2`) mostrando o hostname e os resultados. Salve como `imagens/g1-pc2-vm2_ping_g1-pc4-vm1.png`; se necessário, acrescente `_01`, `_02` ao nome.
+
+### 4.6. Ping 05 — g1-pc3-vm1 → g1-pc4-vm2
+
+**Origem:** PC3, VM1 (`g1-pc3-vm1`). Responsável: `kalline.freitas`.
+
+**Destino:** PC4, VM2 (`g1-pc4-vm2`), IP `192.168.26.24`. Responsável: `vivian.pontes`.
+
+**Passo 1 — Conferir a máquina de origem**
+
+Onde executar: PC3, VM1 (`g1-pc3-vm1`), no console local.
+
+```bash
+hostname -f
+```
+
+**Resultado esperado:** g1-pc3-vm1.grupo1.bsi-26-2.maceio.lab
+
+**Passo 2 — Testar a comunicação pelo IP**
+
+Onde executar: PC3, VM1 (`g1-pc3-vm1`), no console local.
+
+```bash
+ping -c 3 192.168.26.24
+```
+
+**Resultado esperado:** 3 pacotes recebidos, 0% de perda.
+
+**Passo 3 — Verificar a resolução do nome curto e completo**
+
+Onde executar: PC3, VM1 (`g1-pc3-vm1`), no console local.
+
+```bash
+getent hosts g1-pc4-vm2
+getent hosts g1-pc4-vm2.grupo1.bsi-26-2.maceio.lab
+```
+
+**Resultado esperado:** Ambos devem apresentar o IP `192.168.26.24` associado ao destino.
+
+**Passo 4 — Testar pelo nome curto**
+
+Onde executar: PC3, VM1 (`g1-pc3-vm1`), no console local.
+
+```bash
+ping -c 3 g1-pc4-vm2
+```
+
+**Resultado esperado:** O nome deve resolver para `192.168.26.24` e apresentar 0% de perda.
+
+**Passo 5 — Testar pelo FQDN**
+
+Onde executar: PC3, VM1 (`g1-pc3-vm1`), no console local.
+
+```bash
+ping -c 3 g1-pc4-vm2.grupo1.bsi-26-2.maceio.lab
+```
+
+**Resultado esperado:** O nome completo deve resolver para `192.168.26.24` e apresentar 0% de perda.
+
+**Passo 6 — Registrar a evidência:** tire prints no PC3, VM1 (`g1-pc3-vm1`) mostrando o hostname e os resultados. Salve como `imagens/g1-pc3-vm1_ping_g1-pc4-vm2.png`; se necessário, acrescente `_01`, `_02` ao nome.
+
+### 4.7. Ping 06 — g1-pc3-vm2 → g1-pc1-vm1
+
+**Origem:** PC3, VM2 (`g1-pc3-vm2`). Responsável: `kalline.freitas`.
+
+**Destino:** PC1, VM1 (`g1-pc1-vm1`), IP `192.168.26.17`. Responsável: `barbara.acioli`.
+
+**Passo 1 — Conferir a máquina de origem**
+
+Onde executar: PC3, VM2 (`g1-pc3-vm2`), no console local.
+
+```bash
+hostname -f
+```
+
+**Resultado esperado:** g1-pc3-vm2.grupo1.bsi-26-2.maceio.lab
+
+**Passo 2 — Testar a comunicação pelo IP**
+
+Onde executar: PC3, VM2 (`g1-pc3-vm2`), no console local.
 
 ```bash
 ping -c 3 192.168.26.17
 ```
 
-**Resposta esperada:** `3 received, 0% packet loss`, `ttl=64`.
+**Resultado esperado:** 3 pacotes recebidos, 0% de perda.
 
-Evidências: `imagens/g1-pc1-vm1_teste_ping_ip.png` e `imagens/g1-pc3-vm1_teste_ping_ip.png`
+**Passo 3 — Verificar a resolução do nome curto e completo**
 
----
-
-## 2. Teste 2 — Comunicação via nome
-
-Como a rede não tem DNS, cada VM traduz nomes em IPs pelo próprio `/etc/hosts`. Este teste confere a tradução e usa o nome para se comunicar.
-
-### 2.1 Consultar a tradução (na g1-pc1-vm1)
-
-```bash
-getent hosts g1-pc3-vm1
-```
-
-O que faz: pergunta ao sistema qual é o IP do nome, sem mandar nenhum pacote pela rede.
-
-**Resposta esperada:** `192.168.26.21   g1-pc3-vm1.grupo1.bsi-26-2.maceio.lab g1-pc3-vm1`
-
-### 2.2 Ping pelo apelido e pelo FQDN (na g1-pc1-vm1)
-
-```bash
-ping -c 3 g1-pc3-vm1
-ping -c 3 g1-pc3-vm1.grupo1.bsi-26-2.maceio.lab
-```
-
-O que faz: o mesmo ping do Teste 1, agora pelo nome curto e pelo nome completo.
-
-**Resposta esperada:**
-
-```text
-PING g1-pc3-vm1.grupo1.bsi-26-2.maceio.lab (192.168.26.21) 56(84) bytes of data.
-64 bytes from g1-pc3-vm1.grupo1.bsi-26-2.maceio.lab (192.168.26.21): icmp_seq=1 ttl=64 time=… ms
-...
-3 packets transmitted, 3 received, 0% packet loss
-```
-
-O nome aparece traduzido para o FQDN e para o IP `192.168.26.21`.
-
-### 2.3 O caminho inverso (na g1-pc3-vm1)
+Onde executar: PC3, VM2 (`g1-pc3-vm2`), no console local.
 
 ```bash
 getent hosts g1-pc1-vm1
+getent hosts g1-pc1-vm1.grupo1.bsi-26-2.maceio.lab
+```
+
+**Resultado esperado:** Ambos devem apresentar o IP `192.168.26.17` associado ao destino.
+
+**Passo 4 — Testar pelo nome curto**
+
+Onde executar: PC3, VM2 (`g1-pc3-vm2`), no console local.
+
+```bash
 ping -c 3 g1-pc1-vm1
+```
+
+**Resultado esperado:** O nome deve resolver para `192.168.26.17` e apresentar 0% de perda.
+
+**Passo 5 — Testar pelo FQDN**
+
+Onde executar: PC3, VM2 (`g1-pc3-vm2`), no console local.
+
+```bash
 ping -c 3 g1-pc1-vm1.grupo1.bsi-26-2.maceio.lab
 ```
 
-**Resposta esperada:** o `getent` mostra `192.168.26.17   g1-pc1-vm1.grupo1.bsi-26-2.maceio.lab g1-pc1-vm1`, e os dois pings dão `0% packet loss`.
+**Resultado esperado:** O nome completo deve resolver para `192.168.26.17` e apresentar 0% de perda.
 
-Evidências: `imagens/g1-pc1-vm1_teste_nomes.png` e `imagens/g1-pc3-vm1_teste_nomes.png`
+**Passo 6 — Registrar a evidência:** tire prints no PC3, VM2 (`g1-pc3-vm2`) mostrando o hostname e os resultados. Salve como `imagens/g1-pc3-vm2_ping_g1-pc1-vm1.png`; se necessário, acrescente `_01`, `_02` ao nome.
 
----
+### 4.8. Ping 07 — g1-pc4-vm1 → g1-pc2-vm2
 
-## 3. Teste 3 — Comunicação via SSH
+**Origem:** PC4, VM1 (`g1-pc4-vm1`). Responsável: `vivian.pontes`.
 
-O **SSH** (*Secure Shell*) abre o terminal de outra máquina pela rede, com tudo **criptografado**. A máquina de destino roda o servidor `sshd`, que escuta na **porta 22 (TCP)**. Para entrar, é preciso um usuário e uma senha que existam na máquina de destino. Cada integrante entra com o **próprio usuário**, e não com o `administrador`.
+**Destino:** PC2, VM2 (`g1-pc2-vm2`), IP `192.168.26.20`. Responsável: `vivian.santos`.
 
-### 3.1 Conferir o servidor SSH (nas duas)
+**Passo 1 — Conferir a máquina de origem**
+
+Onde executar: PC4, VM1 (`g1-pc4-vm1`), no console local.
+
+```bash
+hostname -f
+```
+
+**Resultado esperado:** g1-pc4-vm1.grupo1.bsi-26-2.maceio.lab
+
+**Passo 2 — Testar a comunicação pelo IP**
+
+Onde executar: PC4, VM1 (`g1-pc4-vm1`), no console local.
+
+```bash
+ping -c 3 192.168.26.20
+```
+
+**Resultado esperado:** 3 pacotes recebidos, 0% de perda.
+
+**Passo 3 — Verificar a resolução do nome curto e completo**
+
+Onde executar: PC4, VM1 (`g1-pc4-vm1`), no console local.
+
+```bash
+getent hosts g1-pc2-vm2
+getent hosts g1-pc2-vm2.grupo1.bsi-26-2.maceio.lab
+```
+
+**Resultado esperado:** Ambos devem apresentar o IP `192.168.26.20` associado ao destino.
+
+**Passo 4 — Testar pelo nome curto**
+
+Onde executar: PC4, VM1 (`g1-pc4-vm1`), no console local.
+
+```bash
+ping -c 3 g1-pc2-vm2
+```
+
+**Resultado esperado:** O nome deve resolver para `192.168.26.20` e apresentar 0% de perda.
+
+**Passo 5 — Testar pelo FQDN**
+
+Onde executar: PC4, VM1 (`g1-pc4-vm1`), no console local.
+
+```bash
+ping -c 3 g1-pc2-vm2.grupo1.bsi-26-2.maceio.lab
+```
+
+**Resultado esperado:** O nome completo deve resolver para `192.168.26.20` e apresentar 0% de perda.
+
+**Passo 6 — Registrar a evidência:** tire prints no PC4, VM1 (`g1-pc4-vm1`) mostrando o hostname e os resultados. Salve como `imagens/g1-pc4-vm1_ping_g1-pc2-vm2.png`; se necessário, acrescente `_01`, `_02` ao nome.
+
+### 4.9. Ping 08 — g1-pc4-vm2 → g1-pc3-vm1
+
+**Origem:** PC4, VM2 (`g1-pc4-vm2`). Responsável: `vivian.pontes`.
+
+**Destino:** PC3, VM1 (`g1-pc3-vm1`), IP `192.168.26.21`. Responsável: `kalline.freitas`.
+
+**Passo 1 — Conferir a máquina de origem**
+
+Onde executar: PC4, VM2 (`g1-pc4-vm2`), no console local.
+
+```bash
+hostname -f
+```
+
+**Resultado esperado:** g1-pc4-vm2.grupo1.bsi-26-2.maceio.lab
+
+**Passo 2 — Testar a comunicação pelo IP**
+
+Onde executar: PC4, VM2 (`g1-pc4-vm2`), no console local.
+
+```bash
+ping -c 3 192.168.26.21
+```
+
+**Resultado esperado:** 3 pacotes recebidos, 0% de perda.
+
+**Passo 3 — Verificar a resolução do nome curto e completo**
+
+Onde executar: PC4, VM2 (`g1-pc4-vm2`), no console local.
+
+```bash
+getent hosts g1-pc3-vm1
+getent hosts g1-pc3-vm1.grupo1.bsi-26-2.maceio.lab
+```
+
+**Resultado esperado:** Ambos devem apresentar o IP `192.168.26.21` associado ao destino.
+
+**Passo 4 — Testar pelo nome curto**
+
+Onde executar: PC4, VM2 (`g1-pc4-vm2`), no console local.
+
+```bash
+ping -c 3 g1-pc3-vm1
+```
+
+**Resultado esperado:** O nome deve resolver para `192.168.26.21` e apresentar 0% de perda.
+
+**Passo 5 — Testar pelo FQDN**
+
+Onde executar: PC4, VM2 (`g1-pc4-vm2`), no console local.
+
+```bash
+ping -c 3 g1-pc3-vm1.grupo1.bsi-26-2.maceio.lab
+```
+
+**Resultado esperado:** O nome completo deve resolver para `192.168.26.21` e apresentar 0% de perda.
+
+**Passo 6 — Registrar a evidência:** tire prints no PC4, VM2 (`g1-pc4-vm2`) mostrando o hostname e os resultados. Salve como `imagens/g1-pc4-vm2_ping_g1-pc3-vm1.png`; se necessário, acrescente `_01`, `_02` ao nome.
+
+### 4.10. Diagnóstico complementar (não substitui o ping)
+
+**Onde executar:** PC1, VM1, após testar PC3, VM2.
+
+```bash
+ip neigh show 192.168.26.22
+```
+
+O comando mostra a entrada de vizinhança IPv4, incluindo o MAC associado ao IP. Espera-se uma entrada válida com `lladdr`; `FAILED` ou `INCOMPLETE` persistente indica dificuldade de resolução ARP.
+
+```bash
+traceroute -n 192.168.26.22
+```
+
+Mostra os saltos até o destino sem resolver nomes. Espera-se um salto direto se houver resposta; a ausência de resposta ao traceroute, isoladamente, não significa que a comunicação falhou. Se a ferramenta não estiver instalada, registre a limitação.
+
+## 5. Teste 2 — Comunicação via SSH
+
+### 5.1. Preparação e funcionamento
+
+SSH permite acessar o terminal de outra VM por conexão criptografada. Cada integrante usa seu próprio usuário, que deve existir na máquina de destino. Mantenha o console local de ambas as VMs aberto como `administrador`.
+
+**Em todas as oito VMs**, execute:
 
 ```bash
 systemctl status ssh --no-pager
+ss -ltn
 ```
 
-O que faz: mostra o estado do serviço SSH.
+Espera-se serviço `active (running)` e porta TCP 22 em escuta em um endereço acessível pela rede. Se o serviço estiver instalado, mas inativo, execute `sudo systemctl start ssh` no destino e confira novamente. Se não estiver instalado, siga o roteiro oficial de instalação.
 
-**Resposta esperada:** `Active: active (running)` e `Server listening on 0.0.0.0 port 22`.
+A sintaxe é `ssh usuario@destino`. O usuário é o da conta remota; o destino pode ser IP, nome curto ou FQDN. Basta uma conexão por direção. Os blocos abaixo usam o nome curto, como no passo a passo detalhado solicitado.
 
-### 3.2 Bárbara entra na B (na g1-pc1-vm1)
+Na primeira conexão, o cliente pode perguntar se você confia na chave do servidor. Compare a impressão digital exibida com a chave consultada diretamente no destino (para ED25519, use o comando indicado). Se forem iguais, digite `yes` e pressione Enter. Se forem diferentes, interrompa e confira a identidade. Quando for solicitada a senha, digite a senha da conta no destino e pressione Enter; nenhum caractere aparecerá. Não registre senhas nos prints.
+
+**Atenção:** após autenticar, você continua fisicamente no PC de origem, mas seus comandos passam a rodar na VM de destino. Não feche a sessão até que a outra integrante confirme o acesso no console local do destino. Execute uma direção de cada vez dentro de cada combinação.
+
+### 5.2. SSH 01 — g1-pc1-vm1 → g1-pc3-vm2
+
+**Origem:** PC1, VM1 (`g1-pc1-vm1`), responsável `barbara.acioli`, IP `192.168.26.17`.
+
+**Destino:** PC3, VM2 (`g1-pc3-vm2`), responsável `kalline.freitas`, IP `192.168.26.22`.
+
+**Passo 1 — Conferir a origem.** Em PC1, VM1 (`g1-pc1-vm1`), no console local:
 
 ```bash
-ssh barbara.acioli@g1-pc3-vm1
+hostname -f
+whoami
 ```
 
-O que faz: abre uma sessão na g1-pc3-vm1 com o usuário `barbara.acioli`.
+Esperado: `g1-pc1-vm1.grupo1.bsi-26-2.maceio.lab` e `administrador`.
 
-**Resposta esperada:**
-
-- Na primeira vez: `Are you sure you want to continue connecting (yes/no/[fingerprint])?`. Digite `yes`. É a chave que identifica a g1-pc3-vm1, e ela fica salva.
-- Depois: `barbara.acioli@g1-pc3-vm1's password:`. Digite a senha combinada do grupo (ela não aparece na tela).
-- O prompt muda para `barbara.acioli@g1-pc3-vm1:~$`.
-
-### 3.3 Provar onde a sessão está (ainda dentro da B)
+**Passo 2 — Conferir conectividade.** Ainda em PC1, VM1 (`g1-pc1-vm1`):
 
 ```bash
-hostname
+ping -c 3 g1-pc3-vm2
+```
+
+Esperado: 0% de perda.
+
+**Passo 3 — Conferir a conta e a identidade do destino.** A integrante `kalline.freitas` executa em PC3, VM2 (`g1-pc3-vm2`), no console local:
+
+```bash
+id barbara.acioli
+ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub
+```
+
+Esperado: UID/GID da conta `barbara.acioli` e fingerprint da chave ED25519 do destino. Compartilhe apenas a fingerprint pública para comparação. Se a conta não existir, corrija conforme o roteiro de usuários antes de continuar.
+
+**Passo 4 — Iniciar a conexão.** A integrante `barbara.acioli` executa em PC1, VM1 (`g1-pc1-vm1`):
+
+```bash
+ssh barbara.acioli@g1-pc3-vm2
+```
+
+Se aparecer a confirmação da chave, compare com o passo 3 (mesmo tipo de chave) e digite `yes` apenas se corresponder. Informe a senha de `barbara.acioli` no destino, se solicitada. O prompt deve passar de `administrador@g1-pc1-vm1:~$` para algo semelhante a `barbara.acioli@g1-pc3-vm2:~$`.
+
+**Passo 5 — Comprovar o acesso remoto.** Na mesma janela de PC1, VM1 (`g1-pc1-vm1`), agora dentro da sessão SSH, execute:
+
+```bash
+hostname -f
 whoami
 w
 ```
 
-| Comando | O que faz | Resposta esperada |
-| --- | --- | --- |
-| `hostname` | Mostra em qual máquina os comandos estão rodando | `g1-pc3-vm1.grupo1.bsi-26-2.maceio.lab` |
-| `whoami` | Mostra o usuário da sessão | `barbara.acioli` |
-| `w` | Lista quem está conectado e de onde | Uma linha `barbara.acioli  pts/0  192.168.26.17 …` |
+Esperado: FQDN `g1-pc3-vm2.grupo1.bsi-26-2.maceio.lab`, usuário `barbara.acioli` e sessão remota proveniente de `192.168.26.17` (a origem pode aparecer como nome resolvido). Tire o print `imagens/ssh_01_pc1_vm1_origem.png`. **Não digite exit ainda.**
 
-O `pts/0` é um terminal remoto, e a coluna **FROM** mostra o IP de origem: a g1-pc1-vm1.
-
-### 3.4 A dona da B confirma o acesso (no console da g1-pc3-vm1)
-
-**Sem fechar a sessão do PC1**, o PC3 roda na tela da g1-pc3-vm1:
+**Passo 6 — Confirmar no destino.** Enquanto a sessão anterior estiver aberta, a integrante `kalline.freitas` executa no console local de PC3, VM2 (`g1-pc3-vm2`), como `administrador`:
 
 ```bash
 w
 ss -tn
 ```
 
-| Comando | O que faz | Resposta esperada |
-| --- | --- | --- |
-| `w` | Lista as sessões abertas | A sessão local (`tty1`) e `barbara.acioli  pts/0  192.168.26.17` |
-| `ss -tn` | Lista as conexões TCP abertas | `ESTAB … 192.168.26.21:22  192.168.26.17:<porta>`: a conexão chega na porta 22 vinda da g1-pc1-vm1 |
+Esperado: `w` mostra `barbara.acioli` em um terminal `pts/N`, vindo de `192.168.26.17` ou do nome correspondente. O `ss -tn` mostra uma conexão semelhante a:
 
-### 3.5 Encerrar a sessão (na janela da Bárbara)
+```text
+ESTAB  0  0  192.168.26.22:22  192.168.26.17:54321
+```
+
+A porta 54321 é ilustrativa; o valor real varia. Tire o print `imagens/ssh_01_pc3_vm2_destino.png` e avise a origem que a confirmação terminou.
+
+**Passo 7 — Encerrar e confirmar retorno.** Em PC1, VM1 (`g1-pc1-vm1`), na janela da sessão SSH:
 
 ```bash
 exit
 ```
 
-**Resposta esperada:** `Connection to g1-pc3-vm1 closed.` e o prompt volta para `administrador@g1-pc1-vm1:~$`.
-
-### 3.6 O caminho inverso: Kalline entra na A (na g1-pc3-vm1)
+Após o encerramento, execute no console local:
 
 ```bash
-ssh kalline.freitas@g1-pc1-vm1
-hostname
+hostname -f
+whoami
+```
+
+Esperado: `g1-pc1-vm1.grupo1.bsi-26-2.maceio.lab` e `administrador`. Marque o resultado na seção 7.
+
+### 5.3. SSH 02 — g1-pc1-vm2 → g1-pc2-vm1
+
+**Origem:** PC1, VM2 (`g1-pc1-vm2`), responsável `barbara.acioli`, IP `192.168.26.18`.
+
+**Destino:** PC2, VM1 (`g1-pc2-vm1`), responsável `vivian.santos`, IP `192.168.26.19`.
+
+**Passo 1 — Conferir a origem.** Em PC1, VM2 (`g1-pc1-vm2`), no console local:
+
+```bash
+hostname -f
+whoami
+```
+
+Esperado: `g1-pc1-vm2.grupo1.bsi-26-2.maceio.lab` e `administrador`.
+
+**Passo 2 — Conferir conectividade.** Ainda em PC1, VM2 (`g1-pc1-vm2`):
+
+```bash
+ping -c 3 g1-pc2-vm1
+```
+
+Esperado: 0% de perda.
+
+**Passo 3 — Conferir a conta e a identidade do destino.** A integrante `vivian.santos` executa em PC2, VM1 (`g1-pc2-vm1`), no console local:
+
+```bash
+id barbara.acioli
+ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub
+```
+
+Esperado: UID/GID da conta `barbara.acioli` e fingerprint da chave ED25519 do destino. Compartilhe apenas a fingerprint pública para comparação. Se a conta não existir, corrija conforme o roteiro de usuários antes de continuar.
+
+**Passo 4 — Iniciar a conexão.** A integrante `barbara.acioli` executa em PC1, VM2 (`g1-pc1-vm2`):
+
+```bash
+ssh barbara.acioli@g1-pc2-vm1
+```
+
+Se aparecer a confirmação da chave, compare com o passo 3 (mesmo tipo de chave) e digite `yes` apenas se corresponder. Informe a senha de `barbara.acioli` no destino, se solicitada. O prompt deve passar de `administrador@g1-pc1-vm2:~$` para algo semelhante a `barbara.acioli@g1-pc2-vm1:~$`.
+
+**Passo 5 — Comprovar o acesso remoto.** Na mesma janela de PC1, VM2 (`g1-pc1-vm2`), agora dentro da sessão SSH, execute:
+
+```bash
+hostname -f
 whoami
 w
 ```
 
-**Resposta esperada:** `hostname` mostra `g1-pc1-vm1.grupo1.bsi-26-2.maceio.lab`, `whoami` mostra `kalline.freitas`, e `w` mostra a sessão vinda de `192.168.26.21`.
+Esperado: FQDN `g1-pc2-vm1.grupo1.bsi-26-2.maceio.lab`, usuário `barbara.acioli` e sessão remota proveniente de `192.168.26.18` (a origem pode aparecer como nome resolvido). Tire o print `imagens/ssh_02_pc1_vm2_origem.png`. **Não digite exit ainda.**
 
-Enquanto ela estiver conectada, a Bárbara roda `w` no console da g1-pc1-vm1 e vê `kalline.freitas` vinda de `192.168.26.21`. Depois, Kalline digita `exit`.
-
-### 3.7 SSH também pelo IP
+**Passo 6 — Confirmar no destino.** Enquanto a sessão anterior estiver aberta, a integrante `vivian.santos` executa no console local de PC2, VM1 (`g1-pc2-vm1`), como `administrador`:
 
 ```bash
-ssh barbara.acioli@192.168.26.21
+w
+ss -tn
 ```
 
-**Resposta esperada:** entra do mesmo jeito, sem pedir a fingerprint de novo, porque a chave já foi aceita no passo 3.2. Saia com `exit`.
+Esperado: `w` mostra `barbara.acioli` em um terminal `pts/N`, vindo de `192.168.26.18` ou do nome correspondente. O `ss -tn` mostra uma conexão semelhante a:
 
-Evidências: `imagens/g1-pc1-vm1_teste_ssh.png`, `imagens/g1-pc3-vm1_teste_ssh_w.png` e `imagens/g1-pc3-vm1_teste_ssh.png`
+```text
+ESTAB  0  0  192.168.26.19:22  192.168.26.18:54321
+```
 
----
+A porta 54321 é ilustrativa; o valor real varia. Tire o print `imagens/ssh_02_pc2_vm1_destino.png` e avise a origem que a confirmação terminou.
 
-## 4. Resultado
+**Passo 7 — Encerrar e confirmar retorno.** Em PC1, VM2 (`g1-pc1-vm2`), na janela da sessão SSH:
 
-| Teste | A → B (g1-pc1-vm1 → g1-pc3-vm1) | B → A (g1-pc3-vm1 → g1-pc1-vm1) |
-| --- | --- | --- |
-| 1. Ping por IP | | |
-| 2. Tradução de nome (`getent`) | | |
-| 2. Ping pelo apelido | | |
-| 2. Ping pelo FQDN | | |
-| 3. SSH com o próprio usuário | | |
+```bash
+exit
+```
 
-<!-- Preencha com ✅ (funcionou) ou ❌ (falhou) depois dos testes. -->
+Após o encerramento, execute no console local:
 
-**O que cada teste prova:**
+```bash
+hostname -f
+whoami
+```
 
-- **Ping:** a rede funciona entre PCs diferentes (cabo, switch, Placa em Ponte, MAC e IP).
-- **Nome:** o `/etc/hosts` das duas máquinas traduz o apelido e o FQDN.
-- **SSH:** além da rede, o serviço SSH está rodando e os usuários das integrantes existem nas duas máquinas.
+Esperado: `g1-pc1-vm2.grupo1.bsi-26-2.maceio.lab` e `administrador`. Marque o resultado na seção 7.
 
----
+### 5.4. SSH 03 — g1-pc2-vm1 → g1-pc1-vm2
 
-## 5. Se algo falhar
+**Origem:** PC2, VM1 (`g1-pc2-vm1`), responsável `vivian.santos`, IP `192.168.26.19`.
 
-| Sintoma | Causa provável | Como resolver |
-| --- | --- | --- |
-| `Destination Host Unreachable` e `ip neigh` com `FAILED` | A outra VM está desligada, em NAT, na placa errada ou sem o IP certo | Conferir Configurações → Rede → Placa em Ponte (placa com cabo) e `ip -c -4 addr show enp0s3` na outra VM |
-| `Temporary failure in name resolution` | O nome não está no `/etc/hosts` desta VM, ou está escrito errado | `grep g1- /etc/hosts` e corrigir com `sudo nano /etc/hosts` |
-| Ping pelo apelido funciona, mas pelo FQDN não | Domínio digitado errado no `/etc/hosts` | Conferir se está `grupo1.bsi-26-2.maceio.lab`, com pontos e `26-2` |
-| `Connection refused` no SSH | O servidor SSH não está rodando no destino | No destino: `sudo systemctl start ssh` |
-| `Permission denied` no SSH | Usuário ou senha errados | Conferir o `nome.sobrenome` e a senha do grupo |
-| `REMOTE HOST IDENTIFICATION HAS CHANGED` | A VM de destino mudou (ex.: foi importada em outro PC) | `ssh-keygen -R g1-pc3-vm1` e `ssh-keygen -R 192.168.26.21`, e conectar de novo |
+**Destino:** PC1, VM2 (`g1-pc1-vm2`), responsável `barbara.acioli`, IP `192.168.26.18`.
 
-**Nunca ligue a mesma VM em dois computadores ao mesmo tempo:** seriam duas máquinas com o mesmo IP na rede.
+**Passo 1 — Conferir a origem.** Em PC2, VM1 (`g1-pc2-vm1`), no console local:
+
+```bash
+hostname -f
+whoami
+```
+
+Esperado: `g1-pc2-vm1.grupo1.bsi-26-2.maceio.lab` e `administrador`.
+
+**Passo 2 — Conferir conectividade.** Ainda em PC2, VM1 (`g1-pc2-vm1`):
+
+```bash
+ping -c 3 g1-pc1-vm2
+```
+
+Esperado: 0% de perda.
+
+**Passo 3 — Conferir a conta e a identidade do destino.** A integrante `barbara.acioli` executa em PC1, VM2 (`g1-pc1-vm2`), no console local:
+
+```bash
+id vivian.santos
+ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub
+```
+
+Esperado: UID/GID da conta `vivian.santos` e fingerprint da chave ED25519 do destino. Compartilhe apenas a fingerprint pública para comparação. Se a conta não existir, corrija conforme o roteiro de usuários antes de continuar.
+
+**Passo 4 — Iniciar a conexão.** A integrante `vivian.santos` executa em PC2, VM1 (`g1-pc2-vm1`):
+
+```bash
+ssh vivian.santos@g1-pc1-vm2
+```
+
+Se aparecer a confirmação da chave, compare com o passo 3 (mesmo tipo de chave) e digite `yes` apenas se corresponder. Informe a senha de `vivian.santos` no destino, se solicitada. O prompt deve passar de `administrador@g1-pc2-vm1:~$` para algo semelhante a `vivian.santos@g1-pc1-vm2:~$`.
+
+**Passo 5 — Comprovar o acesso remoto.** Na mesma janela de PC2, VM1 (`g1-pc2-vm1`), agora dentro da sessão SSH, execute:
+
+```bash
+hostname -f
+whoami
+w
+```
+
+Esperado: FQDN `g1-pc1-vm2.grupo1.bsi-26-2.maceio.lab`, usuário `vivian.santos` e sessão remota proveniente de `192.168.26.19` (a origem pode aparecer como nome resolvido). Tire o print `imagens/ssh_03_pc2_vm1_origem.png`. **Não digite exit ainda.**
+
+**Passo 6 — Confirmar no destino.** Enquanto a sessão anterior estiver aberta, a integrante `barbara.acioli` executa no console local de PC1, VM2 (`g1-pc1-vm2`), como `administrador`:
+
+```bash
+w
+ss -tn
+```
+
+Esperado: `w` mostra `vivian.santos` em um terminal `pts/N`, vindo de `192.168.26.19` ou do nome correspondente. O `ss -tn` mostra uma conexão semelhante a:
+
+```text
+ESTAB  0  0  192.168.26.18:22  192.168.26.19:54321
+```
+
+A porta 54321 é ilustrativa; o valor real varia. Tire o print `imagens/ssh_03_pc1_vm2_destino.png` e avise a origem que a confirmação terminou.
+
+**Passo 7 — Encerrar e confirmar retorno.** Em PC2, VM1 (`g1-pc2-vm1`), na janela da sessão SSH:
+
+```bash
+exit
+```
+
+Após o encerramento, execute no console local:
+
+```bash
+hostname -f
+whoami
+```
+
+Esperado: `g1-pc2-vm1.grupo1.bsi-26-2.maceio.lab` e `administrador`. Marque o resultado na seção 7.
+
+### 5.5. SSH 04 — g1-pc2-vm2 → g1-pc4-vm1
+
+**Origem:** PC2, VM2 (`g1-pc2-vm2`), responsável `vivian.santos`, IP `192.168.26.20`.
+
+**Destino:** PC4, VM1 (`g1-pc4-vm1`), responsável `vivian.pontes`, IP `192.168.26.23`.
+
+**Passo 1 — Conferir a origem.** Em PC2, VM2 (`g1-pc2-vm2`), no console local:
+
+```bash
+hostname -f
+whoami
+```
+
+Esperado: `g1-pc2-vm2.grupo1.bsi-26-2.maceio.lab` e `administrador`.
+
+**Passo 2 — Conferir conectividade.** Ainda em PC2, VM2 (`g1-pc2-vm2`):
+
+```bash
+ping -c 3 g1-pc4-vm1
+```
+
+Esperado: 0% de perda.
+
+**Passo 3 — Conferir a conta e a identidade do destino.** A integrante `vivian.pontes` executa em PC4, VM1 (`g1-pc4-vm1`), no console local:
+
+```bash
+id vivian.santos
+ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub
+```
+
+Esperado: UID/GID da conta `vivian.santos` e fingerprint da chave ED25519 do destino. Compartilhe apenas a fingerprint pública para comparação. Se a conta não existir, corrija conforme o roteiro de usuários antes de continuar.
+
+**Passo 4 — Iniciar a conexão.** A integrante `vivian.santos` executa em PC2, VM2 (`g1-pc2-vm2`):
+
+```bash
+ssh vivian.santos@g1-pc4-vm1
+```
+
+Se aparecer a confirmação da chave, compare com o passo 3 (mesmo tipo de chave) e digite `yes` apenas se corresponder. Informe a senha de `vivian.santos` no destino, se solicitada. O prompt deve passar de `administrador@g1-pc2-vm2:~$` para algo semelhante a `vivian.santos@g1-pc4-vm1:~$`.
+
+**Passo 5 — Comprovar o acesso remoto.** Na mesma janela de PC2, VM2 (`g1-pc2-vm2`), agora dentro da sessão SSH, execute:
+
+```bash
+hostname -f
+whoami
+w
+```
+
+Esperado: FQDN `g1-pc4-vm1.grupo1.bsi-26-2.maceio.lab`, usuário `vivian.santos` e sessão remota proveniente de `192.168.26.20` (a origem pode aparecer como nome resolvido). Tire o print `imagens/ssh_04_pc2_vm2_origem.png`. **Não digite exit ainda.**
+
+**Passo 6 — Confirmar no destino.** Enquanto a sessão anterior estiver aberta, a integrante `vivian.pontes` executa no console local de PC4, VM1 (`g1-pc4-vm1`), como `administrador`:
+
+```bash
+w
+ss -tn
+```
+
+Esperado: `w` mostra `vivian.santos` em um terminal `pts/N`, vindo de `192.168.26.20` ou do nome correspondente. O `ss -tn` mostra uma conexão semelhante a:
+
+```text
+ESTAB  0  0  192.168.26.23:22  192.168.26.20:54321
+```
+
+A porta 54321 é ilustrativa; o valor real varia. Tire o print `imagens/ssh_04_pc4_vm1_destino.png` e avise a origem que a confirmação terminou.
+
+**Passo 7 — Encerrar e confirmar retorno.** Em PC2, VM2 (`g1-pc2-vm2`), na janela da sessão SSH:
+
+```bash
+exit
+```
+
+Após o encerramento, execute no console local:
+
+```bash
+hostname -f
+whoami
+```
+
+Esperado: `g1-pc2-vm2.grupo1.bsi-26-2.maceio.lab` e `administrador`. Marque o resultado na seção 7.
+
+### 5.6. SSH 05 — g1-pc3-vm1 → g1-pc4-vm2
+
+**Origem:** PC3, VM1 (`g1-pc3-vm1`), responsável `kalline.freitas`, IP `192.168.26.21`.
+
+**Destino:** PC4, VM2 (`g1-pc4-vm2`), responsável `vivian.pontes`, IP `192.168.26.24`.
+
+**Passo 1 — Conferir a origem.** Em PC3, VM1 (`g1-pc3-vm1`), no console local:
+
+```bash
+hostname -f
+whoami
+```
+
+Esperado: `g1-pc3-vm1.grupo1.bsi-26-2.maceio.lab` e `administrador`.
+
+**Passo 2 — Conferir conectividade.** Ainda em PC3, VM1 (`g1-pc3-vm1`):
+
+```bash
+ping -c 3 g1-pc4-vm2
+```
+
+Esperado: 0% de perda.
+
+**Passo 3 — Conferir a conta e a identidade do destino.** A integrante `vivian.pontes` executa em PC4, VM2 (`g1-pc4-vm2`), no console local:
+
+```bash
+id kalline.freitas
+ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub
+```
+
+Esperado: UID/GID da conta `kalline.freitas` e fingerprint da chave ED25519 do destino. Compartilhe apenas a fingerprint pública para comparação. Se a conta não existir, corrija conforme o roteiro de usuários antes de continuar.
+
+**Passo 4 — Iniciar a conexão.** A integrante `kalline.freitas` executa em PC3, VM1 (`g1-pc3-vm1`):
+
+```bash
+ssh kalline.freitas@g1-pc4-vm2
+```
+
+Se aparecer a confirmação da chave, compare com o passo 3 (mesmo tipo de chave) e digite `yes` apenas se corresponder. Informe a senha de `kalline.freitas` no destino, se solicitada. O prompt deve passar de `administrador@g1-pc3-vm1:~$` para algo semelhante a `kalline.freitas@g1-pc4-vm2:~$`.
+
+**Passo 5 — Comprovar o acesso remoto.** Na mesma janela de PC3, VM1 (`g1-pc3-vm1`), agora dentro da sessão SSH, execute:
+
+```bash
+hostname -f
+whoami
+w
+```
+
+Esperado: FQDN `g1-pc4-vm2.grupo1.bsi-26-2.maceio.lab`, usuário `kalline.freitas` e sessão remota proveniente de `192.168.26.21` (a origem pode aparecer como nome resolvido). Tire o print `imagens/ssh_05_pc3_vm1_origem.png`. **Não digite exit ainda.**
+
+**Passo 6 — Confirmar no destino.** Enquanto a sessão anterior estiver aberta, a integrante `vivian.pontes` executa no console local de PC4, VM2 (`g1-pc4-vm2`), como `administrador`:
+
+```bash
+w
+ss -tn
+```
+
+Esperado: `w` mostra `kalline.freitas` em um terminal `pts/N`, vindo de `192.168.26.21` ou do nome correspondente. O `ss -tn` mostra uma conexão semelhante a:
+
+```text
+ESTAB  0  0  192.168.26.24:22  192.168.26.21:54321
+```
+
+A porta 54321 é ilustrativa; o valor real varia. Tire o print `imagens/ssh_05_pc4_vm2_destino.png` e avise a origem que a confirmação terminou.
+
+**Passo 7 — Encerrar e confirmar retorno.** Em PC3, VM1 (`g1-pc3-vm1`), na janela da sessão SSH:
+
+```bash
+exit
+```
+
+Após o encerramento, execute no console local:
+
+```bash
+hostname -f
+whoami
+```
+
+Esperado: `g1-pc3-vm1.grupo1.bsi-26-2.maceio.lab` e `administrador`. Marque o resultado na seção 7.
+
+### 5.7. SSH 06 — g1-pc3-vm2 → g1-pc1-vm1
+
+**Origem:** PC3, VM2 (`g1-pc3-vm2`), responsável `kalline.freitas`, IP `192.168.26.22`.
+
+**Destino:** PC1, VM1 (`g1-pc1-vm1`), responsável `barbara.acioli`, IP `192.168.26.17`.
+
+**Passo 1 — Conferir a origem.** Em PC3, VM2 (`g1-pc3-vm2`), no console local:
+
+```bash
+hostname -f
+whoami
+```
+
+Esperado: `g1-pc3-vm2.grupo1.bsi-26-2.maceio.lab` e `administrador`.
+
+**Passo 2 — Conferir conectividade.** Ainda em PC3, VM2 (`g1-pc3-vm2`):
+
+```bash
+ping -c 3 g1-pc1-vm1
+```
+
+Esperado: 0% de perda.
+
+**Passo 3 — Conferir a conta e a identidade do destino.** A integrante `barbara.acioli` executa em PC1, VM1 (`g1-pc1-vm1`), no console local:
+
+```bash
+id kalline.freitas
+ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub
+```
+
+Esperado: UID/GID da conta `kalline.freitas` e fingerprint da chave ED25519 do destino. Compartilhe apenas a fingerprint pública para comparação. Se a conta não existir, corrija conforme o roteiro de usuários antes de continuar.
+
+**Passo 4 — Iniciar a conexão.** A integrante `kalline.freitas` executa em PC3, VM2 (`g1-pc3-vm2`):
+
+```bash
+ssh kalline.freitas@g1-pc1-vm1
+```
+
+Se aparecer a confirmação da chave, compare com o passo 3 (mesmo tipo de chave) e digite `yes` apenas se corresponder. Informe a senha de `kalline.freitas` no destino, se solicitada. O prompt deve passar de `administrador@g1-pc3-vm2:~$` para algo semelhante a `kalline.freitas@g1-pc1-vm1:~$`.
+
+**Passo 5 — Comprovar o acesso remoto.** Na mesma janela de PC3, VM2 (`g1-pc3-vm2`), agora dentro da sessão SSH, execute:
+
+```bash
+hostname -f
+whoami
+w
+```
+
+Esperado: FQDN `g1-pc1-vm1.grupo1.bsi-26-2.maceio.lab`, usuário `kalline.freitas` e sessão remota proveniente de `192.168.26.22` (a origem pode aparecer como nome resolvido). Tire o print `imagens/ssh_06_pc3_vm2_origem.png`. **Não digite exit ainda.**
+
+**Passo 6 — Confirmar no destino.** Enquanto a sessão anterior estiver aberta, a integrante `barbara.acioli` executa no console local de PC1, VM1 (`g1-pc1-vm1`), como `administrador`:
+
+```bash
+w
+ss -tn
+```
+
+Esperado: `w` mostra `kalline.freitas` em um terminal `pts/N`, vindo de `192.168.26.22` ou do nome correspondente. O `ss -tn` mostra uma conexão semelhante a:
+
+```text
+ESTAB  0  0  192.168.26.17:22  192.168.26.22:54321
+```
+
+A porta 54321 é ilustrativa; o valor real varia. Tire o print `imagens/ssh_06_pc1_vm1_destino.png` e avise a origem que a confirmação terminou.
+
+**Passo 7 — Encerrar e confirmar retorno.** Em PC3, VM2 (`g1-pc3-vm2`), na janela da sessão SSH:
+
+```bash
+exit
+```
+
+Após o encerramento, execute no console local:
+
+```bash
+hostname -f
+whoami
+```
+
+Esperado: `g1-pc3-vm2.grupo1.bsi-26-2.maceio.lab` e `administrador`. Marque o resultado na seção 7.
+
+### 5.8. SSH 07 — g1-pc4-vm1 → g1-pc2-vm2
+
+**Origem:** PC4, VM1 (`g1-pc4-vm1`), responsável `vivian.pontes`, IP `192.168.26.23`.
+
+**Destino:** PC2, VM2 (`g1-pc2-vm2`), responsável `vivian.santos`, IP `192.168.26.20`.
+
+**Passo 1 — Conferir a origem.** Em PC4, VM1 (`g1-pc4-vm1`), no console local:
+
+```bash
+hostname -f
+whoami
+```
+
+Esperado: `g1-pc4-vm1.grupo1.bsi-26-2.maceio.lab` e `administrador`.
+
+**Passo 2 — Conferir conectividade.** Ainda em PC4, VM1 (`g1-pc4-vm1`):
+
+```bash
+ping -c 3 g1-pc2-vm2
+```
+
+Esperado: 0% de perda.
+
+**Passo 3 — Conferir a conta e a identidade do destino.** A integrante `vivian.santos` executa em PC2, VM2 (`g1-pc2-vm2`), no console local:
+
+```bash
+id vivian.pontes
+ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub
+```
+
+Esperado: UID/GID da conta `vivian.pontes` e fingerprint da chave ED25519 do destino. Compartilhe apenas a fingerprint pública para comparação. Se a conta não existir, corrija conforme o roteiro de usuários antes de continuar.
+
+**Passo 4 — Iniciar a conexão.** A integrante `vivian.pontes` executa em PC4, VM1 (`g1-pc4-vm1`):
+
+```bash
+ssh vivian.pontes@g1-pc2-vm2
+```
+
+Se aparecer a confirmação da chave, compare com o passo 3 (mesmo tipo de chave) e digite `yes` apenas se corresponder. Informe a senha de `vivian.pontes` no destino, se solicitada. O prompt deve passar de `administrador@g1-pc4-vm1:~$` para algo semelhante a `vivian.pontes@g1-pc2-vm2:~$`.
+
+**Passo 5 — Comprovar o acesso remoto.** Na mesma janela de PC4, VM1 (`g1-pc4-vm1`), agora dentro da sessão SSH, execute:
+
+```bash
+hostname -f
+whoami
+w
+```
+
+Esperado: FQDN `g1-pc2-vm2.grupo1.bsi-26-2.maceio.lab`, usuário `vivian.pontes` e sessão remota proveniente de `192.168.26.23` (a origem pode aparecer como nome resolvido). Tire o print `imagens/ssh_07_pc4_vm1_origem.png`. **Não digite exit ainda.**
+
+**Passo 6 — Confirmar no destino.** Enquanto a sessão anterior estiver aberta, a integrante `vivian.santos` executa no console local de PC2, VM2 (`g1-pc2-vm2`), como `administrador`:
+
+```bash
+w
+ss -tn
+```
+
+Esperado: `w` mostra `vivian.pontes` em um terminal `pts/N`, vindo de `192.168.26.23` ou do nome correspondente. O `ss -tn` mostra uma conexão semelhante a:
+
+```text
+ESTAB  0  0  192.168.26.20:22  192.168.26.23:54321
+```
+
+A porta 54321 é ilustrativa; o valor real varia. Tire o print `imagens/ssh_07_pc2_vm2_destino.png` e avise a origem que a confirmação terminou.
+
+**Passo 7 — Encerrar e confirmar retorno.** Em PC4, VM1 (`g1-pc4-vm1`), na janela da sessão SSH:
+
+```bash
+exit
+```
+
+Após o encerramento, execute no console local:
+
+```bash
+hostname -f
+whoami
+```
+
+Esperado: `g1-pc4-vm1.grupo1.bsi-26-2.maceio.lab` e `administrador`. Marque o resultado na seção 7.
+
+### 5.9. SSH 08 — g1-pc4-vm2 → g1-pc3-vm1
+
+**Origem:** PC4, VM2 (`g1-pc4-vm2`), responsável `vivian.pontes`, IP `192.168.26.24`.
+
+**Destino:** PC3, VM1 (`g1-pc3-vm1`), responsável `kalline.freitas`, IP `192.168.26.21`.
+
+**Passo 1 — Conferir a origem.** Em PC4, VM2 (`g1-pc4-vm2`), no console local:
+
+```bash
+hostname -f
+whoami
+```
+
+Esperado: `g1-pc4-vm2.grupo1.bsi-26-2.maceio.lab` e `administrador`.
+
+**Passo 2 — Conferir conectividade.** Ainda em PC4, VM2 (`g1-pc4-vm2`):
+
+```bash
+ping -c 3 g1-pc3-vm1
+```
+
+Esperado: 0% de perda.
+
+**Passo 3 — Conferir a conta e a identidade do destino.** A integrante `kalline.freitas` executa em PC3, VM1 (`g1-pc3-vm1`), no console local:
+
+```bash
+id vivian.pontes
+ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub
+```
+
+Esperado: UID/GID da conta `vivian.pontes` e fingerprint da chave ED25519 do destino. Compartilhe apenas a fingerprint pública para comparação. Se a conta não existir, corrija conforme o roteiro de usuários antes de continuar.
+
+**Passo 4 — Iniciar a conexão.** A integrante `vivian.pontes` executa em PC4, VM2 (`g1-pc4-vm2`):
+
+```bash
+ssh vivian.pontes@g1-pc3-vm1
+```
+
+Se aparecer a confirmação da chave, compare com o passo 3 (mesmo tipo de chave) e digite `yes` apenas se corresponder. Informe a senha de `vivian.pontes` no destino, se solicitada. O prompt deve passar de `administrador@g1-pc4-vm2:~$` para algo semelhante a `vivian.pontes@g1-pc3-vm1:~$`.
+
+**Passo 5 — Comprovar o acesso remoto.** Na mesma janela de PC4, VM2 (`g1-pc4-vm2`), agora dentro da sessão SSH, execute:
+
+```bash
+hostname -f
+whoami
+w
+```
+
+Esperado: FQDN `g1-pc3-vm1.grupo1.bsi-26-2.maceio.lab`, usuário `vivian.pontes` e sessão remota proveniente de `192.168.26.24` (a origem pode aparecer como nome resolvido). Tire o print `imagens/ssh_08_pc4_vm2_origem.png`. **Não digite exit ainda.**
+
+**Passo 6 — Confirmar no destino.** Enquanto a sessão anterior estiver aberta, a integrante `kalline.freitas` executa no console local de PC3, VM1 (`g1-pc3-vm1`), como `administrador`:
+
+```bash
+w
+ss -tn
+```
+
+Esperado: `w` mostra `vivian.pontes` em um terminal `pts/N`, vindo de `192.168.26.24` ou do nome correspondente. O `ss -tn` mostra uma conexão semelhante a:
+
+```text
+ESTAB  0  0  192.168.26.21:22  192.168.26.24:54321
+```
+
+A porta 54321 é ilustrativa; o valor real varia. Tire o print `imagens/ssh_08_pc3_vm1_destino.png` e avise a origem que a confirmação terminou.
+
+**Passo 7 — Encerrar e confirmar retorno.** Em PC4, VM2 (`g1-pc4-vm2`), na janela da sessão SSH:
+
+```bash
+exit
+```
+
+Após o encerramento, execute no console local:
+
+```bash
+hostname -f
+whoami
+```
+
+Esperado: `g1-pc4-vm2.grupo1.bsi-26-2.maceio.lab` e `administrador`. Marque o resultado na seção 7.
+
+## 6. Teste 3 — Script de validação
+
+### 6.1. Objetivo e preparação
+
+Executar o script oficial `validacao-pf.sh` individualmente nas oito VMs, para conferir os requisitos que ele efetivamente verifica. Não execute dentro de uma sessão SSH. Encerre as conexões do teste anterior e entre localmente como `administrador`.
+
+**Limitação:** o script e suas instruções oficiais não foram fornecidos junto ao roteiro. O nome do arquivo vem da versão anterior. Os comandos de execução abaixo pressupõem um script Bash sem argumentos; se o professor indicar `sudo`, parâmetros ou outra forma de execução, use a instrução oficial. Não presuma quais verificações ou mensagens o script apresenta.
+
+O arquivo deve estar disponível antes de ir ao laboratório, pois a rede final não possui acesso à internet. Se ainda não estiver disponível, obtenha a versão oficial pelo material da disciplina e transfira para cada VM de acordo com as orientações do professor.
+
+### 6.2. Validação 01 — g1-pc1-vm1
+
+**Onde executar todos os passos:** PC1, VM1 (`g1-pc1-vm1`), no console local, como `administrador`. Responsável: `barbara.acioli`.
+
+**Passo 1 — Identificar a VM.**
+
+```bash
+hostname -f
+whoami
+ip -4 addr show enp0s3
+```
+
+Esperado: `g1-pc1-vm1.grupo1.bsi-26-2.maceio.lab`, `administrador` e IP `192.168.26.17/28`. Caso a interface tenha outro nome, use o identificado na preparação.
+
+**Passo 2 — Localizar o script.**
+
+```bash
+find "$HOME" -type f -name validacao-pf.sh
+```
+
+O comando procura o arquivo na pasta pessoal. Exemplo de resultado: `/home/administrador/validacao-pf.sh`. Se não encontrar, confira o local oficial de armazenamento; não execute um arquivo desconhecido.
+
+**Passo 3 — Entrar na pasta e conferir o arquivo.** Se o caminho encontrado for o do exemplo, execute:
+
+```bash
+cd "$HOME"
+ls -l validacao-pf.sh
+```
+
+Se estiver em outra pasta, substitua o caminho do `cd` pelo diretório real. O `ls` deve mostrar o arquivo.
+
+**Passo 4 — Executar o script.** Se compatível com a invocação oficial, execute:
+
+```bash
+bash validacao-pf.sh
+echo "Código de saída: $?"
+```
+
+O Bash executa o script; o `echo` mostra o código retornado pela execução anterior. Execute ambos consecutivamente. Aguarde o script terminar. Caso a instrução oficial use outro comando, substitua a primeira linha por ele.
+
+**Passo 5 — Conferir o resultado.** Leia todas as verificações exibidas. Espera-se que os requisitos exigidos pelo professor sejam aprovados. Código de saída zero, sozinho, não prova que todos os itens passaram. Se houver falhas, registre-as e corrija conforme o roteiro oficial antes de repetir.
+
+### 6.3. Validação 02 — g1-pc1-vm2
+
+**Onde executar todos os passos:** PC1, VM2 (`g1-pc1-vm2`), no console local, como `administrador`. Responsável: `barbara.acioli`.
+
+**Passo 1 — Identificar a VM.**
+
+```bash
+hostname -f
+whoami
+ip -4 addr show enp0s3
+```
+
+Esperado: `g1-pc1-vm2.grupo1.bsi-26-2.maceio.lab`, `administrador` e IP `192.168.26.18/28`. Caso a interface tenha outro nome, use o identificado na preparação.
+
+**Passo 2 — Localizar o script.**
+
+```bash
+find "$HOME" -type f -name validacao-pf.sh
+```
+
+O comando procura o arquivo na pasta pessoal. Exemplo de resultado: `/home/administrador/validacao-pf.sh`. Se não encontrar, confira o local oficial de armazenamento; não execute um arquivo desconhecido.
+
+**Passo 3 — Entrar na pasta e conferir o arquivo.** Se o caminho encontrado for o do exemplo, execute:
+
+```bash
+cd "$HOME"
+ls -l validacao-pf.sh
+```
+
+Se estiver em outra pasta, substitua o caminho do `cd` pelo diretório real. O `ls` deve mostrar o arquivo.
+
+**Passo 4 — Executar o script.** Se compatível com a invocação oficial, execute:
+
+```bash
+bash validacao-pf.sh
+echo "Código de saída: $?"
+```
+
+O Bash executa o script; o `echo` mostra o código retornado pela execução anterior. Execute ambos consecutivamente. Aguarde o script terminar. Caso a instrução oficial use outro comando, substitua a primeira linha por ele.
+
+**Passo 5 — Conferir o resultado.** Leia todas as verificações exibidas. Espera-se que os requisitos exigidos pelo professor sejam aprovados. Código de saída zero, sozinho, não prova que todos os itens passaram. Se houver falhas, registre-as e corrija conforme o roteiro oficial antes de repetir.
+
+
+### 6.4. Validação 03 — g1-pc2-vm1
+
+**Onde executar todos os passos:** PC2, VM1 (`g1-pc2-vm1`), no console local, como `administrador`. Responsável: `vivian.santos`.
+
+**Passo 1 — Identificar a VM.**
+
+```bash
+hostname -f
+whoami
+ip -4 addr show enp0s3
+```
+
+Esperado: `g1-pc2-vm1.grupo1.bsi-26-2.maceio.lab`, `administrador` e IP `192.168.26.19/28`. Caso a interface tenha outro nome, use o identificado na preparação.
+
+**Passo 2 — Localizar o script.**
+
+```bash
+find "$HOME" -type f -name validacao-pf.sh
+```
+
+O comando procura o arquivo na pasta pessoal. Exemplo de resultado: `/home/administrador/validacao-pf.sh`. Se não encontrar, confira o local oficial de armazenamento; não execute um arquivo desconhecido.
+
+**Passo 3 — Entrar na pasta e conferir o arquivo.** Se o caminho encontrado for o do exemplo, execute:
+
+```bash
+cd "$HOME"
+ls -l validacao-pf.sh
+```
+
+Se estiver em outra pasta, substitua o caminho do `cd` pelo diretório real. O `ls` deve mostrar o arquivo.
+
+**Passo 4 — Executar o script.** Se compatível com a invocação oficial, execute:
+
+```bash
+bash validacao-pf.sh
+echo "Código de saída: $?"
+```
+
+O Bash executa o script; o `echo` mostra o código retornado pela execução anterior. Execute ambos consecutivamente. Aguarde o script terminar. Caso a instrução oficial use outro comando, substitua a primeira linha por ele.
+
+**Passo 5 — Conferir o resultado.** Leia todas as verificações exibidas. Espera-se que os requisitos exigidos pelo professor sejam aprovados. Código de saída zero, sozinho, não prova que todos os itens passaram. Se houver falhas, registre-as e corrija conforme o roteiro oficial antes de repetir.
+
+### 6.5. Validação 04 — g1-pc2-vm2
+
+**Onde executar todos os passos:** PC2, VM2 (`g1-pc2-vm2`), no console local, como `administrador`. Responsável: `vivian.santos`.
+
+**Passo 1 — Identificar a VM.**
+
+```bash
+hostname -f
+whoami
+ip -4 addr show enp0s3
+```
+
+Esperado: `g1-pc2-vm2.grupo1.bsi-26-2.maceio.lab`, `administrador` e IP `192.168.26.20/28`. Caso a interface tenha outro nome, use o identificado na preparação.
+
+**Passo 2 — Localizar o script.**
+
+```bash
+find "$HOME" -type f -name validacao-pf.sh
+```
+
+O comando procura o arquivo na pasta pessoal. Exemplo de resultado: `/home/administrador/validacao-pf.sh`. Se não encontrar, confira o local oficial de armazenamento; não execute um arquivo desconhecido.
+
+**Passo 3 — Entrar na pasta e conferir o arquivo.** Se o caminho encontrado for o do exemplo, execute:
+
+```bash
+cd "$HOME"
+ls -l validacao-pf.sh
+```
+
+Se estiver em outra pasta, substitua o caminho do `cd` pelo diretório real. O `ls` deve mostrar o arquivo.
+
+**Passo 4 — Executar o script.** Se compatível com a invocação oficial, execute:
+
+```bash
+bash validacao-pf.sh
+echo "Código de saída: $?"
+```
+
+O Bash executa o script; o `echo` mostra o código retornado pela execução anterior. Execute ambos consecutivamente. Aguarde o script terminar. Caso a instrução oficial use outro comando, substitua a primeira linha por ele.
+
+**Passo 5 — Conferir o resultado.** Leia todas as verificações exibidas. Espera-se que os requisitos exigidos pelo professor sejam aprovados. Código de saída zero, sozinho, não prova que todos os itens passaram. Se houver falhas, registre-as e corrija conforme o roteiro oficial antes de repetir.
+
+
+### 6.6. Validação 05 — g1-pc3-vm1
+
+**Onde executar todos os passos:** PC3, VM1 (`g1-pc3-vm1`), no console local, como `administrador`. Responsável: `kalline.freitas`.
+
+**Passo 1 — Identificar a VM.**
+
+```bash
+hostname -f
+whoami
+ip -4 addr show enp0s3
+```
+
+Esperado: `g1-pc3-vm1.grupo1.bsi-26-2.maceio.lab`, `administrador` e IP `192.168.26.21/28`. Caso a interface tenha outro nome, use o identificado na preparação.
+
+**Passo 2 — Localizar o script.**
+
+```bash
+find "$HOME" -type f -name validacao-pf.sh
+```
+
+O comando procura o arquivo na pasta pessoal. Exemplo de resultado: `/home/administrador/validacao-pf.sh`. Se não encontrar, confira o local oficial de armazenamento; não execute um arquivo desconhecido.
+
+**Passo 3 — Entrar na pasta e conferir o arquivo.** Se o caminho encontrado for o do exemplo, execute:
+
+```bash
+cd "$HOME"
+ls -l validacao-pf.sh
+```
+
+Se estiver em outra pasta, substitua o caminho do `cd` pelo diretório real. O `ls` deve mostrar o arquivo.
+
+**Passo 4 — Executar o script.** Se compatível com a invocação oficial, execute:
+
+```bash
+bash validacao-pf.sh
+echo "Código de saída: $?"
+```
+
+O Bash executa o script; o `echo` mostra o código retornado pela execução anterior. Execute ambos consecutivamente. Aguarde o script terminar. Caso a instrução oficial use outro comando, substitua a primeira linha por ele.
+
+**Passo 5 — Conferir o resultado.** Leia todas as verificações exibidas. Espera-se que os requisitos exigidos pelo professor sejam aprovados. Código de saída zero, sozinho, não prova que todos os itens passaram. Se houver falhas, registre-as e corrija conforme o roteiro oficial antes de repetir.
+
+### 6.7. Validação 06 — g1-pc3-vm2
+
+**Onde executar todos os passos:** PC3, VM2 (`g1-pc3-vm2`), no console local, como `administrador`. Responsável: `kalline.freitas`.
+
+**Passo 1 — Identificar a VM.**
+
+```bash
+hostname -f
+whoami
+ip -4 addr show enp0s3
+```
+
+Esperado: `g1-pc3-vm2.grupo1.bsi-26-2.maceio.lab`, `administrador` e IP `192.168.26.22/28`. Caso a interface tenha outro nome, use o identificado na preparação.
+
+**Passo 2 — Localizar o script.**
+
+```bash
+find "$HOME" -type f -name validacao-pf.sh
+```
+
+O comando procura o arquivo na pasta pessoal. Exemplo de resultado: `/home/administrador/validacao-pf.sh`. Se não encontrar, confira o local oficial de armazenamento; não execute um arquivo desconhecido.
+
+**Passo 3 — Entrar na pasta e conferir o arquivo.** Se o caminho encontrado for o do exemplo, execute:
+
+```bash
+cd "$HOME"
+ls -l validacao-pf.sh
+```
+
+Se estiver em outra pasta, substitua o caminho do `cd` pelo diretório real. O `ls` deve mostrar o arquivo.
+
+**Passo 4 — Executar o script.** Se compatível com a invocação oficial, execute:
+
+```bash
+bash validacao-pf.sh
+echo "Código de saída: $?"
+```
+
+O Bash executa o script; o `echo` mostra o código retornado pela execução anterior. Execute ambos consecutivamente. Aguarde o script terminar. Caso a instrução oficial use outro comando, substitua a primeira linha por ele.
+
+**Passo 5 — Conferir o resultado.** Leia todas as verificações exibidas. Espera-se que os requisitos exigidos pelo professor sejam aprovados. Código de saída zero, sozinho, não prova que todos os itens passaram. Se houver falhas, registre-as e corrija conforme o roteiro oficial antes de repetir.
+
+### 6.8. Validação 07 — g1-pc4-vm1
+
+**Onde executar todos os passos:** PC4, VM1 (`g1-pc4-vm1`), no console local, como `administrador`. Responsável: `vivian.pontes`.
+
+**Passo 1 — Identificar a VM.**
+
+```bash
+hostname -f
+whoami
+ip -4 addr show enp0s3
+```
+
+Esperado: `g1-pc4-vm1.grupo1.bsi-26-2.maceio.lab`, `administrador` e IP `192.168.26.23/28`. Caso a interface tenha outro nome, use o identificado na preparação.
+
+**Passo 2 — Localizar o script.**
+
+```bash
+find "$HOME" -type f -name validacao-pf.sh
+```
+
+O comando procura o arquivo na pasta pessoal. Exemplo de resultado: `/home/administrador/validacao-pf.sh`. Se não encontrar, confira o local oficial de armazenamento; não execute um arquivo desconhecido.
+
+**Passo 3 — Entrar na pasta e conferir o arquivo.** Se o caminho encontrado for o do exemplo, execute:
+
+```bash
+cd "$HOME"
+ls -l validacao-pf.sh
+```
+
+Se estiver em outra pasta, substitua o caminho do `cd` pelo diretório real. O `ls` deve mostrar o arquivo.
+
+**Passo 4 — Executar o script.** Se compatível com a invocação oficial, execute:
+
+```bash
+bash validacao-pf.sh
+echo "Código de saída: $?"
+```
+
+O Bash executa o script; o `echo` mostra o código retornado pela execução anterior. Execute ambos consecutivamente. Aguarde o script terminar. Caso a instrução oficial use outro comando, substitua a primeira linha por ele.
+
+**Passo 5 — Conferir o resultado.** Leia todas as verificações exibidas. Espera-se que os requisitos exigidos pelo professor sejam aprovados. Código de saída zero, sozinho, não prova que todos os itens passaram. Se houver falhas, registre-as e corrija conforme o roteiro oficial antes de repetir.
+
+### 6.9. Validação 08 — g1-pc4-vm2
+
+**Onde executar todos os passos:** PC4, VM2 (`g1-pc4-vm2`), no console local, como `administrador`. Responsável: `vivian.pontes`.
+
+**Passo 1 — Identificar a VM.**
+
+```bash
+hostname -f
+whoami
+ip -4 addr show enp0s3
+```
+
+Esperado: `g1-pc4-vm2.grupo1.bsi-26-2.maceio.lab`, `administrador` e IP `192.168.26.24/28`. Caso a interface tenha outro nome, use o identificado na preparação.
+
+**Passo 2 — Localizar o script.**
+
+```bash
+find "$HOME" -type f -name validacao-pf.sh
+```
+
+O comando procura o arquivo na pasta pessoal. Exemplo de resultado: `/home/administrador/validacao-pf.sh`. Se não encontrar, confira o local oficial de armazenamento; não execute um arquivo desconhecido.
+
+**Passo 3 — Entrar na pasta e conferir o arquivo.** Se o caminho encontrado for o do exemplo, execute:
+
+```bash
+cd "$HOME"
+ls -l validacao-pf.sh
+```
+
+Se estiver em outra pasta, substitua o caminho do `cd` pelo diretório real. O `ls` deve mostrar o arquivo.
+
+**Passo 4 — Executar o script.** Se compatível com a invocação oficial, execute:
+
+```bash
+bash validacao-pf.sh
+echo "Código de saída: $?"
+```
+
+O Bash executa o script; o `echo` mostra o código retornado pela execução anterior. Execute ambos consecutivamente. Aguarde o script terminar. Caso a instrução oficial use outro comando, substitua a primeira linha por ele.
+
+**Passo 5 — Conferir o resultado.** Leia todas as verificações exibidas. Espera-se que os requisitos exigidos pelo professor sejam aprovados. Código de saída zero, sozinho, não prova que todos os itens passaram. Se houver falhas, registre-as e corrija conforme o roteiro oficial antes de repetir.
+
+
+## 7. Registro dos resultados
+
+Preencha com OK, Falhou ou Pendente após executar os testes.
+
+| Origem → destino | Ping IP | Resolução | Ping nome | Ping FQDN | SSH | Confirmação destino |
+|---|---|---|---|---|---|---|
+| g1-pc1-vm1 → g1-pc3-vm2 | | | | | | |
+| g1-pc3-vm2 → g1-pc1-vm1 | | | | | | |
+| g1-pc1-vm2 → g1-pc2-vm1 | | | | | | |
+| g1-pc2-vm1 → g1-pc1-vm2 | | | | | | |
+| g1-pc2-vm2 → g1-pc4-vm1 | | | | | | |
+| g1-pc4-vm1 → g1-pc2-vm2 | | | | | | |
+| g1-pc3-vm1 → g1-pc4-vm2 | | | | | | |
+| g1-pc4-vm2 → g1-pc3-vm1 | | | | | | |
+
+## 8. Se algo falhar
+
+| Sintoma | Ação |
+|---|---|
+| Ping sem resposta | Confira cabo, Bridge, IP, máscara e se o destino está ligado. |
+| Nome não resolve | Confira `/etc/hosts` na origem. |
+| SSH: Connection refused | No destino, confira `systemctl status ssh` e porta 22. |
+| SSH: Permission denied | Confira usuário existente no destino, senha e configuração de autenticação. |
+| SSH: identificação alterada | Confirme a chave diretamente no destino antes de remover a entrada antiga com `ssh-keygen -R` para o nome ou IP utilizado. |
+| Script apresenta falhas | Registre a saída, corrija os itens indicados conforme o roteiro oficial e execute novamente. |
+
+Nunca ligue duas cópias da mesma VM na mesma rede com o mesmo IP.
