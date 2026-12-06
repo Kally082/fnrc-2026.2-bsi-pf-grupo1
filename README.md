@@ -19,7 +19,7 @@ Rede virtualizada com 8 VMs Ubuntu Server 22.04 LTS distribuídas em 4 PCs do la
 | Bárbara Acioli | `barbara.acioli` | PC1 | `g1-pc1-vm1`, `g1-pc1-vm2` | .17, .18 | `@barbaramacioli` |
 | Vivian Santos | `vivian.santos` | PC2 | `g1-pc2-vm1`, `g1-pc2-vm2` | .19, .20 | `@vivski` |
 | Kalline Freitas | `kalline.freitas` | PC3 | `g1-pc3-vm1`, `g1-pc3-vm2` | .21, .22 | `@Kally082` |
-| Vivian Pontes | `vivian.pontes` | PC4 | `g1-pc4-vm1`, `g1-pc4-vm2` | .23, .24 | `@<usuario>` |
+| Vivian Pontes | `vivian.pontes` | PC4 | `g1-pc4-vm1`, `g1-pc4-vm2` | .23, .24 | `@vivianpontes` |
 
 Cada integrante configura as 2 VMs do próprio PC, documenta essas VMs e envia as evidências ao repositório com a própria conta.
 
@@ -40,24 +40,24 @@ Cada integrante configura as 2 VMs do próprio PC, documenta essas VMs e envia a
 | Etapa | Descrição | Situação |
 | --- | --- | --- |
 | 1 | Planejamento de endereços, nomes e usuários | concluída |
-| 2 | Instalação das VMs com OpenSSH Server | PC2 concluído |
-| 3 | Atualização, `net-tools`, `traceroute` e script de validação (em NAT) | PC2 concluído |
-| 4 | Usuários das integrantes nas 8 VMs | PC2 concluído |
-| 5 | Placa em Ponte e IP estático (Netplan) | PC2 concluído |
-| 6 | Hostname (FQDN) e `/etc/hosts` | PC2 concluído |
-| 7 | Testes de ping, ssh e script de validação | em andamento (PC2 testado no PC do laboratório) |
-| 8 | Documentação e evidências | em andamento |
+| 2 | Instalação das VMs com OpenSSH Server | concluída |
+| 3 | Atualização, `net-tools`, `traceroute` e script de validação (em NAT) | concluída |
+| 4 | Usuários das integrantes nas 8 VMs | concluída |
+| 5 | Placa em Ponte e IP estático (Netplan) | concluída |
+| 6 | Hostname (FQDN) e `/etc/hosts` | concluída |
+| 7 | Testes de ping, ssh e script de validação | concluída |
+| 8 | Documentação e evidências | concluída |
 
 ## 5. Resumo do resultado
 
 | Item | Situação |
 | --- | --- |
-| 8 VMs em Placa em Ponte com IP estático | pendente |
-| FQDN e `/etc/hosts` nas 8 VMs | pendente |
-| Usuários das integrantes nas 8 VMs | pendente |
-| Ping entre todas as VMs (IP, apelido e FQDN) | pendente |
-| SSH entre VMs de PCs diferentes | pendente |
-| Script de validação sem `FALHOU` nas 8 VMs | pendente |
+| 8 VMs em Placa em Ponte com IP estático | concluída |
+| FQDN e `/etc/hosts` nas 8 VMs | concluída |
+| Usuários das integrantes nas 8 VMs | concluída |
+| Ping entre todas as VMs (IP, apelido e FQDN) | concluída |
+| SSH entre VMs de PCs diferentes | concluída |
+| Script de validação sem `FALHOU` nas 8 VMs | concluída |
 
 ## 6. Documentação
 
