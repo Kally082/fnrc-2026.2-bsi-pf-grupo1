@@ -285,9 +285,19 @@ $ exit
 | --- | --- | --- | --- |
 | PC2 | MACs das VMs diferentes dos registrados no relatório 02 | O `.ova` foi importado no PC do laboratório com MACs novos | Nenhuma: o Netplan usa o nome `enp0s3`, e não o MAC. Cada VM continua com MAC único (vm1 `08:00:27:82:98:74`, vm2 `08:00:27:79:48:92`) |
 | PC3 | Ping da g1-pc3-vm1 para a g1-pc3-vm2 com *Destination Host Unreachable* e `ip neigh` com `FAILED` | A vm2 não respondia ao ARP: o pedido "quem tem o 192.168.26.22?" ficava sem resposta | Configuração de rede da vm2 conferida e corrigida <!-- Kalline: detalhar o que estava errado --> ; depois o ping deu 0% de perda nos dois sentidos |
-| PC4 | As VMs do PC4 não alcançavam as VMs dos outros PCs (ping com *Destination Host Unreachable*), mesmo em Placa em Ponte | O PC estava **sem o cabo de rede** ligado ao switch. Sem a placa Ethernet conectada, a ponte das VMs ficou no **Wi-Fi**, que é outra rede e não passa pelo switch do laboratório | Cabo ligado ao switch, placa Ethernet escolhida em Configurações → Rede → Placa em Ponte nas duas VMs e conferida com `ipconfig /all` no Windows |
 | PC4 | `Temporary failure in name resolution` ao fazer ping na g1-pc4-vm2 | No `/etc/hosts` da vm1 faltava a linha do `.24` | Linha do `192.168.26.24` acrescentada |
-| PC4 | Ping pelo apelido funcionava, mas pelo FQDN não | O domínio foi digitado como `bsi-2026-2` (e `grupo1-bsi` em algumas linhas), e o nome da vm2 como `g1-pc4.vm2` | Correção com `sudo sed -i 's/bsi-2026-2/bsi-26-2/g; s/grupo1-bsi/grupo1.bsi/g; s/g1-pc4\.vm2/g1-pc4-vm2/g' /etc/hosts` |
+| PC4 | Ping pelo apelido funcionava, mas pelo FQDN não | Erros de pontuação no `/etc/hosts` das duas VMs: domínio digitado como `bsi-2026-2` (e `grupo1-bsi` em algumas linhas) e, na vm1, o nome da vm2 como `g1-pc4.vm2`, com ponto no lugar do hífen | Correção com `sudo sed -i 's/bsi-2026-2/bsi-26-2/g; s/grupo1-bsi/grupo1.bsi/g; s/g1-pc4\.vm2/g1-pc4-vm2/g' /etc/hosts` |
+| PC4 | Depois de corrigir o `/etc/hosts`, as VMs do PC4 continuavam sem alcançar as VMs dos outros PCs (ping com *Destination Host Unreachable*), mesmo em Placa em Ponte | O PC estava **sem o cabo de rede** ligado ao switch. Sem a placa Ethernet conectada, a ponte das VMs ficou no **Wi-Fi**, que é outra rede e não passa pelo switch do laboratório | Cabo ligado ao switch, placa Ethernet escolhida em Configurações → Rede → Placa em Ponte nas duas VMs e conferida com `ipconfig /all` no Windows |
+
+### 7.1 Evidências dos erros no `/etc/hosts` do PC4
+
+Na g1-pc4-vm1, o ping pelo apelido `g1-pc4-vm2` funcionava, mas o próprio ping mostrava o nome traduzido como `g1-pc4.vm2.grupo1...`. Por isso, o ping pelo FQDN correto (`g1-pc4-vm2.grupo1.bsi-26-2.maceio.lab`) dava *Temporary failure in name resolution*: esse nome não existia no arquivo.
+
+![Ping pelo apelido funciona e pelo FQDN falha na g1-pc4-vm1](imagens/g1-pc4-vm1_erro_fqdn.jpg)
+
+Comparando os dois arquivos, a última linha da vm1 (à direita) tinha `g1-pc4.vm2`, com ponto, enquanto a vm2 (à esquerda) já estava correta. Um único caractere diferente impede a resolução do nome, porque o `/etc/hosts` só encontra o nome escrito exatamente igual.
+
+![/etc/hosts da g1-pc4-vm2 (esquerda) e da g1-pc4-vm1 (direita)](imagens/g1-pc4_etc_hosts_vm1_vm2.jpg)
 
 ## 8. Conclusão
 
