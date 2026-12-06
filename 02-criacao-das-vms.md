@@ -20,8 +20,8 @@
 | g1-pc2-vm2 | 1 | — | 768 MB | 32 GB (clone vinculado) | idem | Clone da g1-pc2-vm1 |
 | g1-pc3-vm1 | 1 | 1536 MB | 512 MB | 32 GB VDI dinâmico | idem | Instalada do ISO |
 | g1-pc3-vm2 | 1 | — | 512 MB | 32 GB VDI dinâmico | idem | Clone da g1-pc3-vm1 |
-| g1-pc4-vm1 | 1 | 1536 MB | <...> | 32 GB VDI dinâmico | idem | <...> |
-| g1-pc4-vm2 | 1 | — | <...> | 32 GB VDI dinâmico | idem | <...> |
+| g1-pc4-vm1 | 1 | 1536 MB | 768 MB | 32 GB VDI dinâmico | idem | Instalada do ISO |
+| g1-pc4-vm2 | 1 | — | 768 MB | 32 GB VDI dinâmico | idem | Clone da g1-pc4-vm1 |
 
 ---
 
