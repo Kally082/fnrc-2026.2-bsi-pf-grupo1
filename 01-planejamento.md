@@ -39,10 +39,10 @@ A rede do grupo não tem roteador. Por isso as VMs não têm rota padrão (gatew
 
 | PC | Integrante | Computador | IP do Windows (rede 172.20.20.0/22) | Placa física usada na ponte |
 | --- | --- | --- | --- | --- |
-| PC1 | Bárbara Acioli | <...> | <172.20.x.x> | <...> |
-| PC2 | Vivian Santos | Notebook pessoal ligado por cabo ao switch do laboratório | 172.20.21.230 | Realtek PCIe GbE Family Controller |
-| PC3 | Kalline Freitas | Notebook pessoal ligado por cabo ao switch do laboratório | <172.20.x.x> | Realtek PCIe GbE Family Controller |
-| PC4 | Vivian Pontes | <...> | <172.20.x.x> | <...> |
+| PC1 | Bárbara Acioli | PC do laboratório  | <172.20.x.x> | <...> |
+| PC2 | Vivian Santos | PC do laboratório  | <172.20.x.x> | Realtek PCIe GbE Family Controller |
+| PC3 | Kalline Freitas | PC do laboratório | <172.20.x.x> | Realtek PCIe GbE Family Controller |
+| PC4 | Vivian Pontes | PC do laboratório  | <172.20.x.x> | <...> |
 
 ## 4. Bloco do `/etc/hosts` (igual nas 8 VMs)
 

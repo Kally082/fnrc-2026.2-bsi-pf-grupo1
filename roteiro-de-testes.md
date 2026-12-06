@@ -185,7 +185,7 @@ O `pts/0` é um terminal remoto, e a coluna **FROM** mostra o IP de origem: a g1
 
 ### 3.4 A dona da B confirma o acesso (no console da g1-pc3-vm1)
 
-**Sem fechar a sessão da Bárbara**, a Kalline roda na tela da g1-pc3-vm1:
+**Sem fechar a sessão do PC1**, o PC3 roda na tela da g1-pc3-vm1:
 
 ```bash
 w
@@ -240,7 +240,7 @@ Evidências: `imagens/g1-pc1-vm1_teste_ssh.png`, `imagens/g1-pc3-vm1_teste_ssh_w
 | 2. Ping pelo FQDN | | |
 | 3. SSH com o próprio usuário | | |
 
-Preencha com ✅ (funcionou) ou ❌ (falhou) depois dos testes.
+<!-- Preencha com ✅ (funcionou) ou ❌ (falhou) depois dos testes. -->
 
 **O que cada teste prova:**
 

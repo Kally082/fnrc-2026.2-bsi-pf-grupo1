@@ -193,11 +193,14 @@ Na seção 4 do `validacao-pf.sh`, os 12 itens de usuários (existe, diretório 
 | g1-pc2-vm2 | ✅ | ✅ | ✅ | ✅ | ✅ |
 | g1-pc3-vm1 | ✅ | ✅ | ✅ | ✅ | ✅ |
 | g1-pc3-vm2 | ✅ | ✅ | ✅ | ✅ | ✅ |
-| g1-pc4-vm1 | | | | | |
-| g1-pc4-vm2 | | | | | |
+| g1-pc4-vm1 | ✅ | ✅ | ✅ | ✅ | ✅ |
+| g1-pc4-vm2 | ✅ | ✅ | ✅ | ✅ | ✅ |
 
 ## 8. Dificuldades e soluções
 
 | PC | Problema | Causa | Solução |
 | --- | --- | --- | --- |
-| PC2 | Nenhuma | — | — |
+| PC1 | — | — | — |
+| PC2 | Nenhum | — | — |
+| PC3 | Nenhum | — | — |
+| PC4 | — | — | — |

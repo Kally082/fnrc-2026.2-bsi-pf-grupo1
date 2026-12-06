@@ -1,6 +1,6 @@
 # 06 — Testes e validação
 
-Data dos testes: **02/12/2026**, no laboratório, entre cerca de 19h e 20h no horário de Maceió (as telas das VMs mostram o horário em UTC, 3 horas à frente). PCs testados: **PC1, PC2 e PC3**. O PC4 ainda está pendente (ver seção 6).
+Data dos testes: **02/12/2026**, no laboratório. PCs testados: **PC1, PC2 e PC3**. O PC4 ainda está pendente (ver seção 6).
 
 O passo a passo dos testes, com a explicação de cada comando, está no [roteiro de testes](roteiro-de-testes.md).
 
@@ -298,7 +298,3 @@ Na g1-pc4-vm1, o ping pelo apelido `g1-pc4-vm2` funcionava, mas o próprio ping 
 Comparando os dois arquivos, a última linha da vm1 (à direita) tinha `g1-pc4.vm2`, com ponto, enquanto a vm2 (à esquerda) já estava correta. Um único caractere diferente impede a resolução do nome, porque o `/etc/hosts` só encontra o nome escrito exatamente igual.
 
 ![/etc/hosts da g1-pc4-vm2 (esquerda) e da g1-pc4-vm1 (direita)](imagens/g1-pc4_etc_hosts_vm1_vm2.jpg)
-
-## 8. Conclusão
-
-<!-- 4 a 6 linhas, depois dos testes com as 8 VMs: o que funcionou, o que o grupo aprendeu sobre sub-redes, broadcast, resolução de nomes e virtualização, e o que fariam diferente. -->
