@@ -26,7 +26,7 @@ Linha = origem, coluna = destino. **P** = ping com 0% de perda · **S** = acesso
 
 | Origem \ Destino | pc1-vm1 | pc1-vm2 | pc2-vm1 | pc2-vm2 | pc3-vm1 | pc3-vm2 | pc4-vm1 | pc4-vm2 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| g1-pc1-vm1 | — | P | S | S | | | | |
+| g1-pc1-vm1 | — | P/S | P/S | P/S | P/S | P/S | P/S | P/S |
 | g1-pc1-vm2 | | — | | | | | | |
 | g1-pc2-vm1 | S | | — | P | | | | |
 | g1-pc2-vm2 | | | P | — | | | | |
