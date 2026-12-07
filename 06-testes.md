@@ -1,20 +1,22 @@
 # 06 — Testes e validação
+Data dos testes coletivos: **02/12/2026**, no laboratório, com os PCs 1, 2 e 3.
 
-Data dos testes: **02/12/2026**, no laboratório. PCs testados: **PC1, PC2 e PC3**. O PC4 ainda está pendente (ver seção 6).
+Em **07/12/2026**, foram realizados os testes individuais de conectividade, SSH e validação preliminar das duas máquinas virtuais do PC4. Os testes de comunicação entre o PC4 e os demais computadores do grupo permanecem pendentes.
+
 
 O passo a passo dos testes, com a explicação de cada comando, está no [roteiro de testes](roteiro-de-testes.md).
 
 ## 1. Resumo
 
-| Teste | Origem | Destino | Usuário | Resultado | Evidência |
-| --- | --- | --- | --- | --- | --- |
-| Ping pelo apelido | g1-pc2-vm1 | g1-pc2-vm2 | `administrador` | ✅ 0% de perda | [imagem](imagens/g1-pc2-vm1_lab_rede.jpg) |
-| Ping pelo apelido | g1-pc2-vm2 | g1-pc2-vm1 | `administrador` | ✅ 0% de perda | [imagem](imagens/g1-pc2-vm2_lab_rede.jpg) |
-| Ping pelo apelido | g1-pc3-vm1 | g1-pc3-vm2 | `administrador` | ✅ 0% de perda | [imagem](imagens/g1-pc3-vm1_lab_rede.jpg) |
-| Ping pelo apelido | g1-pc3-vm2 | g1-pc3-vm1 | `administrador` | ✅ 0% de perda | [imagem](imagens/g1-pc3-vm2_lab_rede.jpg) |
-| SSH pelo nome | g1-pc1-vm1 | g1-pc2-vm1 | `barbara.acioli` | ✅ | [imagem](imagens/g1-pc1-vm1_ssh_pc2-vm1_w.jpg) |
-| SSH pelo nome | g1-pc2-vm1 | g1-pc1-vm1 | `vivian.santos` | ✅ | [imagem](imagens/g1-pc2-vm1_ssh_pc1-vm1.jpg) |
-| SSH pelo nome | g1-pc3-vm1 | g1-pc1-vm1 | `kalline.freitas` | ✅ | [imagem](imagens/g1-pc3-vm1_ssh_pc1-vm1.jpg) |
+| Ping pelo IP | g1-pc4-vm1 | g1-pc4-vm2 | `administrador` | ✅ 0% de perda | [imagem](imagens/g1-pc4-vm1_ping.png) |
+| Ping pelo IP | g1-pc4-vm2 | g1-pc4-vm1 | `administrador` | ✅ 0% de perda | [imagem](imagens/g1-pc4-vm2_ping.png) |
+| Ping pelo apelido | g1-pc4-vm1 | g1-pc4-vm2 | `administrador` | ✅ 0% de perda | [imagem](imagens/g1-pc4-vm1_ping.png) |
+| Ping pelo apelido | g1-pc4-vm2 | g1-pc4-vm1 | `administrador` | ✅ 0% de perda | [imagem](imagens/g1-pc4-vm2_ping.png) |
+| Ping pelo FQDN | g1-pc4-vm1 | g1-pc4-vm2 | `administrador` | ✅ 0% de perda | [imagem](imagens/g1-pc4-vm1_ping_fqdn.png) |
+| Ping pelo FQDN | g1-pc4-vm2 | g1-pc4-vm1 | `administrador` | ✅ 0% de perda | [imagem](imagens/g1-pc4-vm2_ping_fqdn.png) |
+| SSH pelo nome | g1-pc4-vm1 | g1-pc4-vm2 | `vivian.pontes` | ✅ | [imagem](imagens/g1-pc4-vm1_ssh_vm2.png) |
+| SSH pelo nome | g1-pc4-vm2 | g1-pc4-vm1 | `vivian.pontes` | ✅ | [imagem](imagens/g1-pc4-vm2_ssh_encerramento.png) |
+
 
 Os três acessos por SSH usaram o **nome** da máquina de destino. Por isso eles comprovam, ao mesmo tempo, a resolução de nomes pelo `/etc/hosts`, a comunicação IP entre PCs diferentes e o serviço SSH com o usuário de cada integrante.
 
@@ -30,8 +32,8 @@ Linha = origem, coluna = destino. **P** = ping com 0% de perda · **S** = acesso
 | g1-pc2-vm2 | | | P | — | | | | |
 | g1-pc3-vm1 | S | | | | — | P | | |
 | g1-pc3-vm2 | | | | | P | — | | |
-| g1-pc4-vm1 | | | | | | | — | |
-| g1-pc4-vm2 | | | | | | | | — |
+| g1-pc4-vm1 | | | | | | | — | P/S |
+| g1-pc4-vm2 | | | | | | | P/S | — |
 
 ---
 
@@ -211,6 +213,16 @@ Antes do laboratório, ele foi rodado como prévia na g1-pc2-vm1: **50 itens apr
 
 ![Prévia do script na g1-pc2-vm1](imagens/g1-pc2-vm1_validacao_previa.png)
 
+
+Em 07/12/2026, foi realizada a execução preliminar do script de validação nas duas máquinas virtuais do PC4.
+
+Ambas apresentaram 52 verificações aprovadas, 12 falhas e nenhum aviso, com aproveitamento de 81%. As falhas estavam relacionadas exclusivamente aos testes de conectividade com as seis máquinas virtuais dos demais computadores do grupo.
+
+![Prévia do script na g1-pc4-vm1](imagens/g1-pc4-vm1_validacao_preliminar.png)
+
+![Prévia do script na g1-pc4-vm2](imagens/g1-pc4-vm2_validacao_preliminar.png)
+
+
 | VM | Arquivo | Itens com FALHOU |
 | --- | --- | --- |
 | g1-pc1-vm1 | [validacao-g1-pc1-vm1.txt](validacao/validacao-g1-pc1-vm1.txt) | pendente |
@@ -219,65 +231,492 @@ Antes do laboratório, ele foi rodado como prévia na g1-pc2-vm1: **50 itens apr
 | g1-pc2-vm2 | [validacao-g1-pc2-vm2.txt](validacao/validacao-g1-pc2-vm2.txt) | pendente |
 | g1-pc3-vm1 | [validacao-g1-pc3-vm1.txt](validacao/validacao-g1-pc3-vm1.txt) | pendente |
 | g1-pc3-vm2 | [validacao-g1-pc3-vm2.txt](validacao/validacao-g1-pc3-vm2.txt) | pendente |
-| g1-pc4-vm1 | [validacao-g1-pc4-vm1.txt](validacao/validacao-g1-pc4-vm1.txt) | pendente |
-| g1-pc4-vm2 | [validacao-g1-pc4-vm2.txt](validacao/validacao-g1-pc4-vm2.txt) | pendente |
+| g1-pc4-vm1 | `validacao-g1-pc4-vm1.txt` | 12 na execução preliminar; validação final pendente |
+| g1-pc4-vm2 | `validacao-g1-pc4-vm2.txt` | 12 na execução preliminar; validação final pendente |
+
 
 ---
+
 
 ## 6. PC4 (Vivian Pontes)
 
-Os testes do PC4 ainda não foram registrados. No dia 02/12, as VMs do PC4 não alcançavam os outros PCs porque o computador estava sem o cabo de rede, e a comunicação pelo nome falhou por erros no `/etc/hosts` (ver seção 7). Depois da correção do `/etc/hosts`, o ping pelo apelido da g1-pc4-vm1 para a g1-pc4-vm2 voltou a funcionar.
+No dia 02/12/2026, as VMs do PC4 apresentaram dificuldades de comunicação com as demais máquinas virtuais do grupo, relacionadas à conexão física de rede e a erros de configuração no `/etc/hosts`.
+
+Em 07/12/2026, após a revisão das configurações de rede, dos endereços IP estáticos e dos arquivos `/etc/hosts`, foram realizados novos testes entre as duas máquinas virtuais do PC4.
+
+Os testes contemplaram:
+
+- Comunicação por endereço IP.
+- Comunicação pelo nome curto.
+- Comunicação pelo FQDN.
+- Autenticação por SSH com o usuário pessoal.
+- Verificação das sessões SSH no destino.
+- Execução preliminar do script de validação.
 
 ### 6.1 g1-pc4-vm1
 
+A configuração do endereço IP da interface `enp0s3` foi conferida:
+
 ```bash
-$ ip -c -4 addr show enp0s3
-<colar a saída: inet 192.168.26.23/28 brd 192.168.26.31>
-$ ping -c 3 g1-pc4-vm2
-<colar a saída>
-$ ping -c 3 g1-pc4-vm2.grupo1.bsi-26-2.maceio.lab
-<colar a saída>
-$ ip neigh
-<colar a saída>
-$ route -n
-<colar a saída>
+$ ip -4 addr show enp0s3
+    inet 192.168.26.23/28 brd 192.168.26.31 scope global enp0s3
+       valid_lft forever preferred_lft forever
 ```
 
-![Testes na g1-pc4-vm1](imagens/g1-pc4-vm1_lab_rede.jpg)
+![Configuração de rede da g1-pc4-vm1](imagens/g1-pc4-vm1_netplan_ip.png)
+
+**Teste de ping pelo endereço IP:**
+
+```bash
+$ ping -c 4 192.168.26.24
+PING 192.168.26.24 (192.168.26.24) 56(84) bytes of data.
+64 bytes from 192.168.26.24: icmp_seq=1 ttl=64 time=3.88 ms
+64 bytes from 192.168.26.24: icmp_seq=2 ttl=64 time=1.71 ms
+64 bytes from 192.168.26.24: icmp_seq=3 ttl=64 time=1.14 ms
+64 bytes from 192.168.26.24: icmp_seq=4 ttl=64 time=1.09 ms
+
+--- 192.168.26.24 ping statistics ---
+4 packets transmitted, 4 received, 0% packet loss, time 3006ms
+rtt min/avg/max/mdev = 1.087/1.951/3.875/1.136 ms
+```
+
+**Teste de ping pelo nome curto:**
+
+```bash
+$ ping -c 4 g1-pc4-vm2
+PING g1-pc4-vm2.grupo1.bsi-26-2.maceio.lab (192.168.26.24) 56(84) bytes of data.
+64 bytes from g1-pc4-vm2.grupo1.bsi-26-2.maceio.lab (192.168.26.24): icmp_seq=1 ttl=64 time=0.948 ms
+64 bytes from g1-pc4-vm2.grupo1.bsi-26-2.maceio.lab (192.168.26.24): icmp_seq=2 ttl=64 time=0.971 ms
+64 bytes from g1-pc4-vm2.grupo1.bsi-26-2.maceio.lab (192.168.26.24): icmp_seq=3 ttl=64 time=0.967 ms
+64 bytes from g1-pc4-vm2.grupo1.bsi-26-2.maceio.lab (192.168.26.24): icmp_seq=4 ttl=64 time=2.14 ms
+
+--- g1-pc4-vm2.grupo1.bsi-26-2.maceio.lab ping statistics ---
+4 packets transmitted, 4 received, 0% packet loss, time 3004ms
+rtt min/avg/max/mdev = 0.948/1.256/2.141/0.510 ms
+```
+
+![Testes de ping por IP e nome curto na g1-pc4-vm1](imagens/g1-pc4-vm1_ping.png)
+
+**Teste de resolução de nomes e ping pelo FQDN:**
+
+```bash
+$ getent hosts g1-pc4-vm2.grupo1.bsi-26-2.maceio.lab
+192.168.26.24   g1-pc4-vm2.grupo1.bsi-26-2.maceio.lab g1-pc4-vm2
+
+$ ping -c 4 g1-pc4-vm2.grupo1.bsi-26-2.maceio.lab
+PING g1-pc4-vm2.grupo1.bsi-26-2.maceio.lab (192.168.26.24) 56(84) bytes of data.
+64 bytes from g1-pc4-vm2.grupo1.bsi-26-2.maceio.lab (192.168.26.24): icmp_seq=1 ttl=64 time=1.44 ms
+64 bytes from g1-pc4-vm2.grupo1.bsi-26-2.maceio.lab (192.168.26.24): icmp_seq=2 ttl=64 time=2.40 ms
+64 bytes from g1-pc4-vm2.grupo1.bsi-26-2.maceio.lab (192.168.26.24): icmp_seq=3 ttl=64 time=3.07 ms
+64 bytes from g1-pc4-vm2.grupo1.bsi-26-2.maceio.lab (192.168.26.24): icmp_seq=4 ttl=64 time=2.20 ms
+
+--- g1-pc4-vm2.grupo1.bsi-26-2.maceio.lab ping statistics ---
+4 packets transmitted, 4 received, 0% packet loss, time 3007ms
+rtt min/avg/max/mdev = 1.441/2.276/3.070/0.580 ms
+```
+
+![Teste de ping pelo FQDN na g1-pc4-vm1](imagens/g1-pc4-vm1_ping_fqdn.png)
+
+Todos os testes de ping da g1-pc4-vm1 para a g1-pc4-vm2 foram concluídos com 0% de perda de pacotes.
 
 ### 6.2 g1-pc4-vm2
 
+A configuração do endereço IP da interface `enp0s3` foi conferida:
+
 ```bash
-$ ip -c -4 addr show enp0s3
-<colar a saída: inet 192.168.26.24/28 brd 192.168.26.31>
-$ ping -c 3 g1-pc4-vm1
-<colar a saída>
-$ ping -c 3 g1-pc4-vm1.grupo1.bsi-26-2.maceio.lab
-<colar a saída>
+$ ip -4 addr show enp0s3
+    inet 192.168.26.24/28 brd 192.168.26.31 scope global enp0s3
+       valid_lft forever preferred_lft forever
+```
+
+![Configuração de rede da g1-pc4-vm2](imagens/g1-pc4-vm2_netplan_ip.png)
+
+**Teste de ping pelo endereço IP:**
+
+```bash
+$ ping -c 4 192.168.26.23
+PING 192.168.26.23 (192.168.26.23) 56(84) bytes of data.
+64 bytes from 192.168.26.23: icmp_seq=1 ttl=64 time=1.63 ms
+64 bytes from 192.168.26.23: icmp_seq=2 ttl=64 time=1.82 ms
+64 bytes from 192.168.26.23: icmp_seq=3 ttl=64 time=1.75 ms
+64 bytes from 192.168.26.23: icmp_seq=4 ttl=64 time=2.38 ms
+
+--- 192.168.26.23 ping statistics ---
+4 packets transmitted, 4 received, 0% packet loss, time 3004ms
+rtt min/avg/max/mdev = 1.628/1.893/2.376/0.286 ms
+```
+
+**Teste de ping pelo nome curto:**
+
+```bash
+$ ping -c 4 g1-pc4-vm1
+PING g1-pc4-vm1.grupo1.bsi-26-2.maceio.lab (192.168.26.23) 56(84) bytes of data.
+64 bytes from g1-pc4-vm1.grupo1.bsi-26-2.maceio.lab (192.168.26.23): icmp_seq=1 ttl=64 time=0.889 ms
+64 bytes from g1-pc4-vm1.grupo1.bsi-26-2.maceio.lab (192.168.26.23): icmp_seq=2 ttl=64 time=1.49 ms
+64 bytes from g1-pc4-vm1.grupo1.bsi-26-2.maceio.lab (192.168.26.23): icmp_seq=3 ttl=64 time=2.03 ms
+64 bytes from g1-pc4-vm1.grupo1.bsi-26-2.maceio.lab (192.168.26.23): icmp_seq=4 ttl=64 time=1.92 ms
+
+--- g1-pc4-vm1.grupo1.bsi-26-2.maceio.lab ping statistics ---
+4 packets transmitted, 4 received, 0% packet loss, time 3003ms
+rtt min/avg/max/mdev = 0.889/1.582/2.031/0.448 ms
+```
+
+![Testes de ping por IP e nome curto na g1-pc4-vm2](imagens/g1-pc4-vm2_ping.png)
+
+**Teste de resolução de nomes e ping pelo FQDN:**
+
+```bash
+$ getent hosts g1-pc4-vm1.grupo1.bsi-26-2.maceio.lab
+192.168.26.23   g1-pc4-vm1.grupo1.bsi-26-2.maceio.lab g1-pc4-vm1
+
+$ ping -c 4 g1-pc4-vm1.grupo1.bsi-26-2.maceio.lab
+PING g1-pc4-vm1.grupo1.bsi-26-2.maceio.lab (192.168.26.23) 56(84) bytes of data.
+64 bytes from g1-pc4-vm1.grupo1.bsi-26-2.maceio.lab (192.168.26.23): icmp_seq=1 ttl=64 time=1.33 ms
+64 bytes from g1-pc4-vm1.grupo1.bsi-26-2.maceio.lab (192.168.26.23): icmp_seq=2 ttl=64 time=2.00 ms
+64 bytes from g1-pc4-vm1.grupo1.bsi-26-2.maceio.lab (192.168.26.23): icmp_seq=3 ttl=64 time=2.56 ms
+64 bytes from g1-pc4-vm1.grupo1.bsi-26-2.maceio.lab (192.168.26.23): icmp_seq=4 ttl=64 time=3.40 ms
+
+--- g1-pc4-vm1.grupo1.bsi-26-2.maceio.lab ping statistics ---
+4 packets transmitted, 4 received, 0% packet loss, time 3005ms
+rtt min/avg/max/mdev = 1.334/2.323/3.398/0.757 ms
+```
+
+![Teste de ping pelo FQDN na g1-pc4-vm2](imagens/g1-pc4-vm2_ping_fqdn.png)
+
+Também foi realizada a conferência das contas das integrantes:
+
+```bash
 $ getent passwd barbara.acioli vivian.santos kalline.freitas vivian.pontes
-<colar a saída>
+barbara.acioli:x:1001:1001::/home/barbara.acioli:/bin/bash
+vivian.santos:x:1002:1002::/home/vivian.santos:/bin/bash
+kalline.freitas:x:1003:1003::/home/kalline.freitas:/bin/bash
+vivian.pontes:x:1004:1004::/home/vivian.pontes:/bin/bash
 ```
 
-![Testes na g1-pc4-vm2](imagens/g1-pc4-vm2_lab_rede.jpg)
+![Conferência dos usuários na g1-pc4-vm2](imagens/g1-pc4-vm2_usuarios.png)
 
-### 6.3 SSH entre o PC4 e outro PC
+**Resultado consolidado dos testes de ping:**
+
+| Origem | Destino | Tipo | Enviados | Recebidos | Perda | RTT médio |
+| --- | --- | --- | --- | --- | --- | --- |
+| g1-pc4-vm1 | g1-pc4-vm2 | IP | 4 | 4 | 0% | 1.951 ms |
+| g1-pc4-vm1 | g1-pc4-vm2 | Nome curto | 4 | 4 | 0% | 1.256 ms |
+| g1-pc4-vm1 | g1-pc4-vm2 | FQDN | 4 | 4 | 0% | 2.276 ms |
+| g1-pc4-vm2 | g1-pc4-vm1 | IP | 4 | 4 | 0% | 1.893 ms |
+| g1-pc4-vm2 | g1-pc4-vm1 | Nome curto | 4 | 4 | 0% | 1.582 ms |
+| g1-pc4-vm2 | g1-pc4-vm1 | FQDN | 4 | 4 | 0% | 2.323 ms |
+| **Total** | | | **24** | **24** | **0%** | |
+
+Os seis testes foram concluídos com sucesso, confirmando a comunicação bidirecional entre as máquinas virtuais do PC4 e o funcionamento da resolução de nomes.
+
+O `ttl=64` apresentado nas respostas é compatível com a comunicação direta entre as duas máquinas virtuais, pertencentes ao mesmo segmento de rede `/28`.
+
+### 6.3 SSH entre as VMs do PC4
+
+Antes dos testes de acesso remoto, foi verificado o funcionamento do serviço OpenSSH Server nas duas máquinas virtuais:
 
 ```bash
-$ ssh vivian.pontes@<vm de outro PC>
-$ hostname
-<colar a saída>
-$ whoami
-<colar a saída>
-$ w
-<colar a saída: sessão pts/0 vinda de 192.168.26.23 ou .24>
-$ exit
+$ systemctl status ssh --no-pager
 ```
 
-![SSH a partir do PC4](imagens/g1-pc4-vm1_ssh.jpg)
+O serviço apresentou o estado `active (running)` nas duas máquinas, estando habilitado para iniciar automaticamente com o sistema operacional e escutando conexões na porta TCP 22.
 
-<!-- Vivian Pontes: troque os <colar a saída> pelas saídas reais e salve os prints em imagens/ com estes nomes (ou ajuste os nomes aqui). Depois, preencha as linhas do PC4 na tabela da seção 1 e na matriz da seção 2. -->
+![Serviço SSH ativo na g1-pc4-vm1](imagens/g1-pc4-vm1_ssh_status.png)
+
+![Serviço SSH ativo na g1-pc4-vm2](imagens/g1-pc4-vm2_ssh_status.png)
+
+Também foram consultadas as impressões digitais das chaves SSH ED25519:
+
+```bash
+$ ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub
+```
+
+A comparação confirmou que as duas VMs possuem chaves de identificação distintas.
+
+![Fingerprint da g1-pc4-vm1](imagens/g1-pc4-vm1_fingerprint.png)
+
+![Fingerprint da g1-pc4-vm2](imagens/g1-pc4-vm2_fingerprint.png)
+
+#### 6.3.1 Vivian Pontes: da g1-pc4-vm1 para a g1-pc4-vm2
+
+A partir do terminal da g1-pc4-vm1, foi iniciada uma conexão SSH utilizando o usuário pessoal da integrante:
+
+```bash
+administrador@g1-pc4-vm1:~$ ssh vivian.pontes@g1-pc4-vm2
+```
+
+Após a autenticação, foram executados os comandos:
+
+```bash
+vivian.pontes@g1-pc4-vm2:~$ hostname -f
+g1-pc4-vm2.grupo1.bsi-26-2.maceio.lab
+
+vivian.pontes@g1-pc4-vm2:~$ whoami
+vivian.pontes
+```
+
+O comando `hostname -f` confirmou a identidade da máquina de destino, enquanto o comando `whoami` confirmou o usuário autenticado.
+
+![Acesso SSH da g1-pc4-vm1 para a g1-pc4-vm2](imagens/g1-pc4-vm1_ssh_vm2.png)
+
+Com a sessão SSH ainda aberta, foram executados os comandos `w` e `ss -tn` no console local da g1-pc4-vm2:
+
+```bash
+administrador@g1-pc4-vm2:~$ w
+USER     TTY      FROM             LOGIN@   IDLE   JCPU   PCPU WHAT
+administ tty1     -                19:49    4.00s  0.05s  0.00s w
+vivian.p pts/0    192.168.26.23    20:08    1:13   0.03s  0.03s -bash
+```
+
+O comando `w` apresentou duas sessões: uma local, do usuário administrador, e outra remota, do usuário `vivian.pontes`, proveniente do endereço IP da g1-pc4-vm1.
+
+```bash
+administrador@g1-pc4-vm2:~$ ss -tn
+State  Recv-Q  Send-Q  Local Address:Port  Peer Address:Port
+ESTAB  0       0       192.168.26.24:22   192.168.26.23:52378
+```
+
+A conexão TCP apresentou o estado `ESTAB`, indicando que estava estabelecida entre a porta temporária `52378` da g1-pc4-vm1 e a porta `22` da g1-pc4-vm2.
+
+![Confirmação da sessão SSH recebida na g1-pc4-vm2](imagens/g1-pc4-vm2_sessao_ssh_recebida.png)
+
+Após a validação, a conexão foi encerrada no terminal de origem:
+
+```bash
+vivian.pontes@g1-pc4-vm2:~$ exit
+logout
+Connection to g1-pc4-vm2 closed.
+
+administrador@g1-pc4-vm1:~$ hostname
+g1-pc4-vm1.grupo1.bsi-26-2.maceio.lab
+
+administrador@g1-pc4-vm1:~$ whoami
+administrador
+```
+
+O encerramento da conexão confirmou o retorno ao terminal local da g1-pc4-vm1.
+
+#### 6.3.2 Vivian Pontes: da g1-pc4-vm2 para a g1-pc4-vm1
+
+Também foi realizado o teste no sentido inverso, utilizando a g1-pc4-vm2 como origem e a g1-pc4-vm1 como destino.
+
+```bash
+administrador@g1-pc4-vm2:~$ ssh vivian.pontes@g1-pc4-vm1
+```
+
+Após a autenticação:
+
+```bash
+vivian.pontes@g1-pc4-vm1:~$ hostname -f
+g1-pc4-vm1.grupo1.bsi-26-2.maceio.lab
+
+vivian.pontes@g1-pc4-vm1:~$ whoami
+vivian.pontes
+```
+
+![Acesso SSH da g1-pc4-vm2 para a g1-pc4-vm1](imagens/g1-pc4-vm2_ssh_vm1.png)
+
+No console local da g1-pc4-vm1, foram executados os comandos:
+
+```bash
+administrador@g1-pc4-vm1:~$ w
+USER     TTY      FROM             LOGIN@   IDLE   JCPU   PCPU WHAT
+administ tty1     -                19:36    0.00s  0.08s  0.00s w
+vivian.p pts/0    192.168.26.24    20:13    41.00s 0.04s  0.04s -bash
+```
+
+```bash
+administrador@g1-pc4-vm1:~$ ss -tn
+State  Recv-Q  Send-Q  Local Address:Port  Peer Address:Port
+ESTAB  0       0       192.168.26.23:22   192.168.26.24:55974
+```
+
+O resultado confirmou a existência de uma conexão SSH proveniente do endereço `192.168.26.24`, utilizando a porta temporária `55974` e a porta TCP 22 da máquina de destino.
+
+![Confirmação da sessão SSH recebida na g1-pc4-vm1](imagens/g1-pc4-vm1_sessao_ssh_recebida.png)
+
+Após a validação, a conexão foi encerrada:
+
+```bash
+vivian.pontes@g1-pc4-vm1:~$ exit
+logout
+Connection to g1-pc4-vm1 closed.
+
+administrador@g1-pc4-vm2:~$ hostname
+g1-pc4-vm2.grupo1.bsi-26-2.maceio.lab
+
+administrador@g1-pc4-vm2:~$ whoami
+administrador
+```
+
+![Encerramento da conexão SSH e retorno à g1-pc4-vm2](imagens/g1-pc4-vm2_ssh_encerramento.png)
+
+#### 6.3.3 Resultado dos testes SSH
+
+| Origem | Destino | Usuário | Autenticação | Sessão confirmada | Encerramento |
+| --- | --- | --- | --- | --- | --- |
+| g1-pc4-vm1 | g1-pc4-vm2 | vivian.pontes | ✅ | ✅ | ✅ |
+| g1-pc4-vm2 | g1-pc4-vm1 | vivian.pontes | ✅ | ✅ | ✅ |
+
+Os testes confirmaram o funcionamento do serviço SSH, da autenticação do usuário pessoal, da resolução de nomes e do estabelecimento de conexões TCP entre as duas máquinas virtuais.
+
+### 6.4 Execução preliminar do script de validação
+
+O script `validacao-pf.sh`, disponibilizado pelo professor, foi configurado nas duas máquinas virtuais de acordo com as informações do Grupo 1.
+
+```bash
+GRUPO=1
+TURMA="bsi-26-2"
+USUARIOS=( "barbara.acioli" "vivian.santos" "kalline.freitas" "vivian.pontes" )
+ADMIN="administrador"
+IFACE="enp0s3"
+```
+
+A configuração foi conferida por meio do comando:
+
+```bash
+$ grep -n -E '^(GRUPO|USUARIOS)=' validacao-pf.sh
+```
+
+![Configuração do script na g1-pc4-vm1](imagens/g1-pc4-vm1_script_configurado.png)
+
+![Configuração do script na g1-pc4-vm2](imagens/g1-pc4-vm2_script_configurado.png)
+
+Em seguida, o script foi executado nas duas máquinas virtuais:
+
+```bash
+sudo bash validacao-pf.sh | tee validacao-$(hostname -s).txt
+```
+
+O comando `tee` permite apresentar o resultado da execução no terminal e, simultaneamente, armazená-lo em um arquivo de texto.
+
+#### 6.4.1 Resultado da g1-pc4-vm1
+
+Na seção de conectividade com as VMs do grupo, a comunicação com a g1-pc4-vm2 foi aprovada:
+
+```text
+[PASSOU] ping g1-pc4-vm2 (192.168.26.24) respondeu
+[PASSOU] SSH (porta 22) acessível em g1-pc4-vm2
+```
+
+Resumo apresentado pelo script:
+
+```text
+============================================================
+RESUMO - g1-pc4-vm1.grupo1.bsi-26-2.maceio.lab (192.168.26.23)
+   Passou: 52   Falhou: 12   Avisos: 0
+   Aproveitamento: 81%
+   Resultado: revisar os itens que falharam
+============================================================
+```
+
+![Validação preliminar da g1-pc4-vm1](imagens/g1-pc4-vm1_validacao_preliminar.png)
+
+#### 6.4.2 Resultado da g1-pc4-vm2
+
+Na seção de conectividade com as VMs do grupo, a comunicação com a g1-pc4-vm1 também foi aprovada:
+
+```text
+[PASSOU] ping g1-pc4-vm1 (192.168.26.23) respondeu
+[PASSOU] SSH (porta 22) acessível em g1-pc4-vm1
+```
+
+Resumo apresentado pelo script:
+
+```text
+============================================================
+RESUMO - g1-pc4-vm2.grupo1.bsi-26-2.maceio.lab (192.168.26.24)
+   Passou: 52   Falhou: 12   Avisos: 0
+   Aproveitamento: 81%
+   Resultado: revisar os itens que falharam
+============================================================
+```
+
+![Validação preliminar da g1-pc4-vm2](imagens/g1-pc4-vm2_validacao_preliminar.png)
+
+#### 6.4.3 Análise dos resultados
+
+| Verificação | g1-pc4-vm1 | g1-pc4-vm2 |
+| --- | --- | --- |
+| Endereço IP e Netplan | ✅ | ✅ |
+| Hostname e FQDN | ✅ | ✅ |
+| Arquivo `/etc/hosts` | ✅ | ✅ |
+| Resolução de nomes | ✅ | ✅ |
+| Contas dos usuários | ✅ | ✅ |
+| Diretórios pessoais | ✅ | ✅ |
+| Shell dos usuários | ✅ | ✅ |
+| Serviço SSH ativo | ✅ | ✅ |
+| Porta TCP 22 em escuta | ✅ | ✅ |
+| Ping para a outra VM do PC4 | ✅ | ✅ |
+| Porta SSH da outra VM do PC4 acessível | ✅ | ✅ |
+| Conectividade com as VMs do PC1 | ❌ | ❌ |
+| Conectividade com as VMs do PC2 | ❌ | ❌ |
+| Conectividade com as VMs do PC3 | ❌ | ❌ |
+
+As duas máquinas virtuais apresentaram os mesmos resultados:
+
+| Indicador | g1-pc4-vm1 | g1-pc4-vm2 |
+| --- | --- | --- |
+| Total de verificações | 64 | 64 |
+| Aprovadas | 52 | 52 |
+| Falhas | 12 | 12 |
+| Avisos | 0 | 0 |
+| Aproveitamento | 81% | 81% |
+
+As 12 falhas registradas em cada máquina estavam relacionadas exclusivamente à seção de conectividade com as VMs dos demais computadores do grupo.
+
+| Máquina de destino | Endereço IP | Ping | SSH |
+| --- | --- | --- | --- |
+| g1-pc1-vm1 | 192.168.26.17 | ❌ | ❌ |
+| g1-pc1-vm2 | 192.168.26.18 | ❌ | ❌ |
+| g1-pc2-vm1 | 192.168.26.19 | ❌ | ❌ |
+| g1-pc2-vm2 | 192.168.26.20 | ❌ | ❌ |
+| g1-pc3-vm1 | 192.168.26.21 | ❌ | ❌ |
+| g1-pc3-vm2 | 192.168.26.22 | ❌ | ❌ |
+
+Cada máquina de destino corresponde a duas verificações: resposta ao ping e disponibilidade da porta TCP 22.
+
+Não foram identificadas falhas nas configurações locais verificadas pelo script. A comunicação entre as duas VMs do PC4 também foi aprovada.
+
+A execução foi considerada preliminar, sendo necessária uma nova execução com as oito máquinas virtuais ligadas e conectadas à mesma rede do grupo.
+
+### 6.5 SSH e conectividade entre o PC4 e os demais PCs
+
+Os testes realizados em 07/12/2026 contemplaram a comunicação entre as duas máquinas virtuais do próprio PC4.
+
+Permanecem pendentes os testes de conectividade com os demais computadores do grupo.
+
+| Teste | Situação |
+| --- | --- |
+| Ping entre o PC4 e outros PCs do grupo | Pendente |
+| SSH do PC4 para uma VM de outro PC utilizando `vivian.pontes` | Pendente |
+| Verificação da sessão SSH no PC de destino | Pendente |
+| Execução final do script de validação na g1-pc4-vm1 | Pendente |
+| Execução final do script de validação na g1-pc4-vm2 | Pendente |
+
+### 6.6 Resultado geral dos testes do PC4
+
+| Teste | Resultado |
+| --- | --- |
+| Ping por endereço IP nos dois sentidos | ✅ |
+| Ping por nome curto nos dois sentidos | ✅ |
+| Ping pelo FQDN nos dois sentidos | ✅ |
+| Resolução de nomes pelo `/etc/hosts` | ✅ |
+| Autenticação SSH com o usuário pessoal | ✅ |
+| SSH da g1-pc4-vm1 para a g1-pc4-vm2 | ✅ |
+| SSH da g1-pc4-vm2 para a g1-pc4-vm1 | ✅ |
+| Confirmação das sessões TCP estabelecidas | ✅ |
+| Encerramento das sessões SSH | ✅ |
+| Execução preliminar do script de validação | ✅ Executado (81%) |
+| Comunicação com as VMs dos demais PCs | Pendente |
+| Validação final das duas VMs | Pendente |
+
+Os resultados obtidos confirmam o funcionamento da comunicação interna do PC4, da resolução de nomes, do serviço SSH e das configurações locais verificadas pelo script.
+
+A validação definitiva do ambiente depende da realização dos testes coletivos no laboratório.
 
 ---
+
 
 ## 7. Dificuldades e soluções
 
@@ -289,6 +728,13 @@ $ exit
 | PC4 | `Temporary failure in name resolution` ao fazer ping na g1-pc4-vm2 | No `/etc/hosts` da vm1 faltava a linha do `.24` | Linha do `192.168.26.24` acrescentada |
 | PC4 | Ping pelo apelido funcionava, mas pelo FQDN não | Erros de pontuação no `/etc/hosts` das duas VMs: domínio digitado como `bsi-2026-2` (e `grupo1-bsi` em algumas linhas) e, na vm1, o nome da vm2 como `g1-pc4.vm2`, com ponto no lugar do hífen | Correção com `sudo sed -i 's/bsi-2026-2/bsi-26-2/g; s/grupo1-bsi/grupo1.bsi/g; s/g1-pc4\.vm2/g1-pc4-vm2/g' /etc/hosts` |
 | PC4 | Depois de corrigir o `/etc/hosts`, as VMs do PC4 continuavam sem alcançar as VMs dos outros PCs (ping com *Destination Host Unreachable*), mesmo em Placa em Ponte | O PC estava **sem o cabo de rede** ligado ao switch. Sem a placa Ethernet conectada, a ponte das VMs ficou no **Wi-Fi**, que é outra rede e não passa pelo switch do laboratório | Cabo ligado ao switch, placa Ethernet escolhida em Configurações → Rede → Placa em Ponte nas duas VMs e conferida com `ipconfig /all` no Windows |
+| PC4 | Endereços IP das VMs diferentes dos definidos no planejamento | Arquivo `50-cloud-init.yaml` com DHCP habilitado | Configuração dos endereços estáticos `192.168.26.23/28` e `192.168.26.24/28`, com `dhcp4: false` |
+| PC4 | Possibilidade de perda das configurações de rede após reinicialização | Gerenciamento automático da rede pelo cloud-init | Criação do arquivo `99-disable-network-config.cfg` com `network: {config: disabled}` nas duas VMs |
+| PC4 | Aviso `Cannot call Open vSwitch: ovsdb-server.service is not running` | Serviço Open vSwitch não estava em execução | Conferência dos endereços IP após o `netplan apply`, confirmando que as configurações foram aplicadas corretamente |
+| PC4 | Script de validação configurado com `GRUPO=0` e usuários fictícios | Configuração padrão do script disponibilizado pelo professor | Alteração para `GRUPO=1` e cadastro dos quatro usuários do grupo |
+| PC4 | Erro `No such file or directory` ao consultar a chave SSH | Nome do arquivo digitado como `shh_host_ed25519_key.pub` | Correção para `ssh_host_ed25519_key.pub` e conferência da impressão digital |
+| PC4 | Script de validação apresentou 12 falhas em cada VM | Ausência de resposta ao ping e indisponibilidade da porta 22 nas seis VMs dos demais PCs durante a execução preliminar | Nova execução com todas as VMs conectadas à mesma rede do grupo (pendente) |
+
 
 ### 7.1 Evidências dos erros no `/etc/hosts` do PC4
 
