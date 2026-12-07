@@ -384,8 +384,8 @@ O `ttl=64` chega sem ser decrementado, porque o pacote não passa por nenhum rot
 
 | VM | IP configurado | Broadcast exibido | Sem rota default? | Evidência |
 | --- | --- | --- | --- | --- |
-| g1-pc1-vm1 | | | | |
-| g1-pc1-vm2 | | | | |
+| g1-pc1-vm1 | 192.168.26.17/28 | 192.168.26.31 | Sim | [imagem](imagens/g1-pc1-vm1_ip_addr.png) |
+| g1-pc1-vm2 | 192.168.26.18/28 | 192.168.26.31 | Sim | [imagem](imagens/g1-pc1-vm2_ip_addr.png) |
 | g1-pc2-vm1 | 192.168.26.19/28 | 192.168.26.31 | Sim | [imagem](imagens/g1-pc2-vm1_ip_addr.png) |
 | g1-pc2-vm2 | 192.168.26.20/28 | 192.168.26.31 | Sim | [imagem](imagens/g1-pc2-vm2_ip_addr.png) |
 | g1-pc3-vm1 | 192.168.26.21/28 | 192.168.26.31	| Sim | X

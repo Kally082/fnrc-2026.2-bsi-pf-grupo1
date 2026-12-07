@@ -283,6 +283,7 @@ $ exit
 
 | PC | Problema | Causa | Solução |
 | --- | --- | --- | --- |
+| PC1 | Nenhum | - | - |
 | PC2 | MACs das VMs diferentes dos registrados no relatório 02 | O `.ova` foi importado no PC do laboratório com MACs novos | Nenhuma: o Netplan usa o nome `enp0s3`, e não o MAC. Cada VM continua com MAC único (vm1 `08:00:27:82:98:74`, vm2 `08:00:27:79:48:92`) |
 | PC3 | Ping da g1-pc3-vm1 para a g1-pc3-vm2 com *Destination Host Unreachable* e `ip neigh` com `FAILED` | A vm2 não respondia ao ARP: o pedido "quem tem o 192.168.26.22?" ficava sem resposta | Configuração de rede da vm2 conferida e corrigida <!-- Kalline: detalhar o que estava errado --> ; depois o ping deu 0% de perda nos dois sentidos |
 | PC4 | `Temporary failure in name resolution` ao fazer ping na g1-pc4-vm2 | No `/etc/hosts` da vm1 faltava a linha do `.24` | Linha do `192.168.26.24` acrescentada |

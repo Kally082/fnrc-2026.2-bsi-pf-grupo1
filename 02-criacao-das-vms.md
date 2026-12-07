@@ -14,8 +14,8 @@
 
 | VM | CPU | RAM na instalação | RAM final | Disco | Partições | Como foi criada |
 | --- | --- | --- | --- | --- | --- | --- |
-| g1-pc1-vm1 | 1 | 1536 MB | <...> | 32 GB VDI dinâmico | /boot 1 GB, / 29 GB (LVM), swap ~2 GB | <...> |
-| g1-pc1-vm2 | 1 | — | <...> | 32 GB VDI dinâmico | idem | <...> |
+| g1-pc1-vm1 | 1 | 1536 MB | 512MB | 32 GB VDI dinâmico | /boot 1 GB, / 29 GB (LVM), swap ~2 GB | Instalada do ISO |
+| g1-pc1-vm2 | 1 | — | 512MB | 32 GB VDI dinâmico | idem | Clone da g1-pc1-vm1 |
 | g1-pc2-vm1 | 1 | 1536 MB | 768 MB | 32 GB VDI dinâmico | /boot 1 GB, / 29 GB (LVM), swap 1,996 GB | Instalada do ISO |
 | g1-pc2-vm2 | 1 | — | 768 MB | 32 GB (clone vinculado) | idem | Clone da g1-pc2-vm1 |
 | g1-pc3-vm1 | 1 | 1536 MB | 512 MB | 32 GB VDI dinâmico | idem | Instalada do ISO |
@@ -27,7 +27,7 @@
 
 ## 3. PC1 — g1-pc1-vm1 e g1-pc1-vm2 (responsável: Bárbara Acioli)
 
-O PC2 é o computador da Bárbara Acioli, ligado por cabo ao switch do laboratório. As VMs foram instaladas e preparadas em casa, ainda em NAT, e levadas ao laboratório através do arquivo .ova.
+O PC1 é o computador da Bárbara Acioli, ligado por cabo ao switch do laboratório. As VMs foram instaladas e preparadas em casa, ainda em NAT, e levadas ao laboratório através do arquivo .ova.
 
 ### 3.1 Preparação do Windows
 
@@ -198,7 +198,7 @@ Saída: `Extension Packs: 1`, `Oracle VirtualBox Extension Pack`, versão **7.2.
 
 ![Extension Pack](imagens/pc1_virtualbox_extpack.png)
 
-### 3.9 Dificuldades e soluções (PC2)
+### 3.9 Dificuldades e soluções (PC1)
 
 | Problema | Causa | Solução |
 |---|---|---|

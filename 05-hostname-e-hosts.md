@@ -256,8 +256,8 @@ Linha da própria máquina no `/etc/hosts`:
 
 | VM | FQDN correto | Linha 127.0.1.1 | Bloco com 8 linhas |
 | --- | --- | --- | --- |
-| g1-pc1-vm1 | | | |
-| g1-pc1-vm2 | | | |
+| g1-pc1-vm1 | ✅ | ✅ | ✅ |
+| g1-pc1-vm2 | ✅ | ✅ | ✅ |
 | g1-pc2-vm1 | ✅ | ✅ | ✅ |
 | g1-pc2-vm2 | ✅ | ✅ | ✅ |
 | g1-pc3-vm1 | ✅ | ✅ | ✅ |

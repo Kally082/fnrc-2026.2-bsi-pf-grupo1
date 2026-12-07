@@ -200,7 +200,7 @@ Na seção 4 do `validacao-pf.sh`, os 12 itens de usuários (existe, diretório 
 
 | PC | Problema | Causa | Solução |
 | --- | --- | --- | --- |
-| PC1 | — | — | — |
+| PC1 | Nenhum | — | — |
 | PC2 | Nenhum | — | — |
 | PC3 | Nenhum | — | — |
 | PC4 | — | — | — |
