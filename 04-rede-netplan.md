@@ -69,7 +69,7 @@ O MAC físico do PC (`04-7C-16-4A-64-4F`) é diferente dos MACs das VMs (`08:00:
 
 ---
 
-### 2.2 g1-pc1-vm1 (192.168.26.17/28)
+### 3.2 g1-pc1-vm1 (192.168.26.17/28)
 
 O Netplan foi preparado ainda em NAT, com acesso por SSH, e só passou a valer no boot seguinte, já em Placa em modo Bridge. O arquivo original `50-cloud-init.yaml` foi substituído por `00-installer-config.yaml`, e o cloud-init foi impedido de recriar a rede.
 
