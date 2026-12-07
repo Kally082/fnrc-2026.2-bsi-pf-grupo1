@@ -577,4 +577,394 @@ Oracle VirtualBox Extension Pack 7.2.22r175245 instalado e ativo no PC3 (Roteiro
 
 ## 6. PC4 — g1-pc4-vm1 e g1-pc4-vm2 (responsável: Vivian Pontes)
 
-<!-- Vivian Pontes: siga a mesma estrutura da seção 4 (PC2). -->
+O PC4 é o computador da Vivian Pontes. A máquina virtual original foi instalada e preparada inicialmente em NAT, permitindo a instalação dos pacotes necessários e o download do script de validação. Posteriormente, foi realizada a clonagem da máquina virtual e a configuração das identidades individuais das duas VMs.
+
+### 6.1 Preparação do Windows
+
+Host: Windows com Oracle VirtualBox 7.2.8 r173730.
+
+Foi realizado o download da imagem ISO `ubuntu-22.04.5-live-server-amd64.iso`, disponibilizada no site oficial do Ubuntu.
+
+A organização dos arquivos seguiu a estrutura de diretórios proposta pelo roteiro da disciplina:
+
+```text
+C:\2026.2\BSI\VM\
+├── original\
+│   └── ubuntu-22.04.5-live-server-amd64.iso
+└── <NomeDaAluna>\
+    └── ubuntu_server\
+```
+
+### 6.2 Criação da VM no VirtualBox
+
+A máquina virtual foi criada inicialmente com o nome `ubuntu_server` e posteriormente identificada como `g1-pc4-vm1`, seguindo o padrão de nomenclatura estabelecido para o Grupo 1.
+
+| Campo | Valor |
+| --- | --- |
+| Nome | `g1-pc4-vm1` |
+| ISO | `ubuntu-22.04.5-live-server-amd64.iso` |
+| Tipo / Versão | Linux / Ubuntu (64-bit) |
+| Instalação desassistida | Desativada (instalação manual) |
+| Memória / CPU | 1536 MB / 1 CPU |
+| Disco | 32 GB, VDI, dinamicamente alocado |
+| Rede | Adaptador 1 em NAT |
+
+A imagem ISO foi associada à controladora IDE, enquanto o disco rígido virtual permaneceu associado à controladora SATA.
+
+As duas máquinas virtuais possuem um processador virtual, com limite de processamento de 100%, conforme verificado em Configurações → Sistema → Processador.
+
+![Configuração do processador da g1-pc4-vm1](imagens/g1-pc4-vm1_cpu.png)
+
+![Configuração do processador da g1-pc4-vm2](imagens/g1-pc4-vm2_cpu.png)
+
+### 6.3 Instalação do Ubuntu Server
+
+| Tela do instalador | Opção escolhida |
+| --- | --- |
+| Language / Keyboard | English / Portuguese (Brazil), conforme o roteiro |
+| Installer update | Continue without updating |
+| Type of install | Ubuntu Server |
+| Network | enp0s3 em DHCPv4 (NAT) — 10.0.2.15/24 |
+| Proxy / Mirror | Em branco / padrão, conforme o roteiro |
+| Storage | Custom storage layout com LVM |
+| Profile | Your name `Administrador` · server `ubuntuserver` · user `administrador` |
+| Ubuntu Pro | Skip for now, conforme o roteiro |
+| SSH | Install OpenSSH server |
+| Featured snaps | Nenhum, conforme o roteiro |
+
+Durante a instalação, foi apresentada uma opção de atualização do instalador. Optou-se por continuar sem atualizar, mantendo a versão disponibilizada na imagem ISO.
+
+O particionamento foi realizado manualmente por meio da opção *Custom storage layout*, utilizando LVM.
+
+Particionamento criado:
+
+| Ponto de montagem | Tamanho | Tipo | Dispositivo |
+| --- | --- | --- | --- |
+| (BIOS GRUB spacer) | 1 MB | — | partition 1 |
+| `/boot` | 1,000 GB | ext4 | partition 2 |
+| `/` | 29,000 GB | ext4 | LV `ubuntu-lv` no VG `ubuntu-vg` |
+| `SWAP` | 1,996 GB | swap | LV `swap-lv` no VG `ubuntu-vg` |
+
+Após a instalação e a clonagem, o particionamento foi verificado nas duas máquinas virtuais por meio dos seguintes comandos:
+
+```bash
+hostname
+lsblk
+free -h
+```
+
+As duas VMs apresentaram a seguinte estrutura de armazenamento:
+
+```text
+sda                         32G   disk
+├─sda1                       1M   part
+├─sda2                       1G   part  /boot
+└─sda3                      31G   part
+  ├─ubuntu--vg-ubuntu--lv   29G   lvm   /
+  └─ubuntu--vg-swap--lv      2G   lvm   [SWAP]
+```
+
+![Particionamento e memória da g1-pc4-vm1](imagens/g1-pc4-vm1_lsblk_free.png)
+
+![Particionamento e memória da g1-pc4-vm2](imagens/g1-pc4-vm2_lsblk_free.png)
+
+O serviço OpenSSH Server também foi instalado e posteriormente verificado:
+
+```bash
+systemctl status ssh --no-pager
+```
+
+O resultado apresentou o serviço como `active (running)` e `enabled`, com a porta TCP 22 em escuta.
+
+![OpenSSH Server ativo na g1-pc4-vm1](imagens/g1-pc4-vm1_ssh_status.png)
+
+### 6.4 Preparação em NAT (pacotes e script)
+
+Com a máquina virtual ainda utilizando o adaptador de rede em modo NAT, foram realizadas a atualização do catálogo de pacotes e a instalação dos utilitários de rede.
+
+```bash
+sudo apt update
+sudo apt install -y net-tools traceroute
+```
+
+Em seguida, foi realizado o download do script de validação disponibilizado pelo professor no repositório oficial da disciplina:
+
+```bash
+wget https://raw.githubusercontent.com/alaelson/fnrc_bsi_2026.2/main/projeto-final/validacao-pf.sh
+```
+
+O download foi concluído com sucesso:
+
+```text
+2026-11-27 20:12:05 (88.9 MB/s) - 'validacao-pf.sh' saved [9719/9719]
+```
+
+Para verificar a disponibilidade dos utilitários instalados, foram executados os seguintes comandos:
+
+```bash
+which ifconfig
+which netstat
+which route
+which traceroute
+ls -lh validacao-pf.sh
+```
+
+Resultados obtidos:
+
+```text
+/usr/sbin/ifconfig
+/usr/bin/netstat
+/usr/sbin/route
+/usr/sbin/traceroute
+
+-rw-rw-r-- 1 administrador administrador 9.5K Nov 27 20:12 validacao-pf.sh
+```
+
+![Download do script e verificação dos utilitários de rede](imagens/g1-pc4-vm1_script_pacotes.png)
+
+Inicialmente, o script apresentava as configurações padrão do grupo modelo (`GRUPO=0`) e usuários fictícios.
+
+![Configuração original do script de validação](imagens/g1-pc4-vm1_script_antes.png)
+
+Para configurar o script de acordo com o Grupo 1, foi utilizado o editor Nano:
+
+```bash
+nano validacao-pf.sh
+```
+
+Na seção *CONFIGURAÇÃO DO GRUPO*, foram definidas as seguintes variáveis:
+
+```bash
+GRUPO=1
+TURMA="bsi-26-2"
+USUARIOS=( "barbara.acioli" "vivian.santos" "kalline.freitas" "vivian.pontes" )
+ADMIN="administrador"
+IFACE="enp0s3"
+```
+
+As demais configurações do script foram mantidas, pois os endereços IP e os nomes das máquinas são calculados automaticamente a partir do número do grupo.
+
+Para conferir as variáveis configuradas, utilizou-se o comando:
+
+```bash
+grep -n -E '^(GRUPO|USUARIOS)=' validacao-pf.sh
+```
+
+Configuração final:
+
+```text
+18:GRUPO=1
+20:USUARIOS=( "barbara.acioli" "vivian.santos" "kalline.freitas" "vivian.pontes" )
+```
+
+A configuração do script foi realizada nas duas máquinas virtuais do PC4.
+
+![Configuração do script na g1-pc4-vm1](imagens/g1-pc4-vm1_script_configurado.png)
+
+![Configuração do script na g1-pc4-vm2](imagens/g1-pc4-vm2_script_configurado.png)
+
+### 6.5 Memória final
+
+Após a instalação do Ubuntu Server, a máquina virtual foi desligada por meio do comando:
+
+```bash
+sudo poweroff
+```
+
+A memória RAM foi inicialmente reduzida de 1536 MB para 512 MB, conforme estabelecido no roteiro.
+
+Entretanto, durante a inicialização com 512 MB, foi apresentado o seguinte erro:
+
+```text
+Kernel panic - not syncing:
+System is deadlocked on memory
+```
+
+Para solucionar o problema, a máquina virtual foi desligada e a quantidade de memória RAM foi aumentada nas configurações do VirtualBox.
+
+Após essa alteração, o Ubuntu Server voltou a inicializar normalmente, sem necessidade de reinstalação do sistema operacional ou alteração do particionamento.
+
+As duas VMs do PC4 ficaram com **768 MB de memória RAM**, valor confirmado em Configurações → Sistema → Placa-Mãe.
+
+![Memória RAM da g1-pc4-vm1](imagens/g1-pc4-vm1_memoria.png)
+
+![Memória RAM da g1-pc4-vm2](imagens/g1-pc4-vm2_memoria.png)
+
+A memória reconhecida pelo sistema operacional foi verificada por meio do comando:
+
+```bash
+free -h
+```
+
+Resultado da g1-pc4-vm1:
+
+```text
+              total    used    free    shared    buff/cache    available
+Mem:          705Mi   181Mi   113Mi     1.0Mi         409Mi        415Mi
+Swap:         2.0Gi   0.0Ki   2.0Gi
+```
+
+Resultado da g1-pc4-vm2:
+
+```text
+              total    used    free    shared    buff/cache    available
+Mem:          705Mi   173Mi   111Mi     1.0Mi         419Mi        423Mi
+Swap:         2.0Gi   0.0Ki   2.0Gi
+```
+
+| Configuração | g1-pc4-vm1 | g1-pc4-vm2 |
+| --- | --- | --- |
+| RAM configurada no VirtualBox | 768 MB | 768 MB |
+| RAM reconhecida pelo Ubuntu | 705 MiB | 705 MiB |
+| Memória Swap | 2 GiB | 2 GiB |
+| Swap utilizada | 0 KiB | 0 KiB |
+
+A diferença entre a memória configurada no VirtualBox e a memória reconhecida pelo Ubuntu está relacionada à memória reservada pelo sistema.
+
+### 6.6 Criação da g1-pc4-vm2 (clone)
+
+A máquina virtual `g1-pc4-vm2` foi criada a partir da clonagem da `g1-pc4-vm1`.
+
+A máquina clonada manteve o sistema operacional, o particionamento LVM, os pacotes instalados, os usuários cadastrados e as configurações de hardware da máquina original.
+
+Após a clonagem, foram verificadas as configurações das duas máquinas virtuais:
+
+| Configuração | g1-pc4-vm1 | g1-pc4-vm2 |
+| --- | --- | --- |
+| CPU | 1 | 1 |
+| RAM | 768 MB | 768 MB |
+| Disco virtual | 32 GB | 32 GB |
+| `/boot` | 1 GB | 1 GB |
+| `/` | 29 GB | 29 GB |
+| Swap | Aproximadamente 2 GB | Aproximadamente 2 GB |
+
+Para garantir que as máquinas possuíssem endereços MAC distintos, foram executados os seguintes comandos nas duas VMs:
+
+```bash
+hostname
+ip link show enp0s3
+cat /sys/class/net/enp0s3/address
+```
+
+| VM | Endereço MAC |
+| --- | --- |
+| g1-pc4-vm1 | 08:00:27:E6:96:F1 |
+| g1-pc4-vm2 | 08:00:27:E7:30:7E |
+
+Os endereços MAC foram comparados com os das demais máquinas virtuais do grupo, não sendo identificados endereços duplicados.
+
+![Endereço MAC da g1-pc4-vm1](imagens/g1-pc4-vm1_mac.png)
+
+![Endereço MAC da g1-pc4-vm2](imagens/g1-pc4-vm2_mac.png)
+
+### 6.7 Identidade própria da g1-pc4-vm2
+
+A clonagem de uma máquina virtual pode copiar o hostname, o `machine-id` e as chaves de identificação SSH da máquina original.
+
+O `machine-id` é o identificador interno da instalação do sistema operacional, enquanto as chaves de host SSH são utilizadas para identificar o servidor durante uma conexão remota.
+
+Para garantir que as duas máquinas virtuais do PC4 possuíssem identidades próprias, foram realizadas verificações individuais.
+
+Na g1-pc4-vm1:
+
+```bash
+hostname
+```
+
+```text
+g1-pc4-vm1.grupo1.bsi-26-2.maceio.lab
+```
+
+```bash
+cat /etc/machine-id
+```
+
+```text
+8234afe4378242679cf6eacec5ddef96
+```
+
+Na g1-pc4-vm2:
+
+```bash
+hostname
+```
+
+```text
+g1-pc4-vm2.grupo1.bsi-26-2.maceio.lab
+```
+
+```bash
+cat /etc/machine-id
+```
+
+```text
+c6a4ed89884e44d292e8d994846eef3d
+```
+
+![Identidade da g1-pc4-vm1](imagens/g1-pc4-vm1_identidade.png)
+
+![Identidade da g1-pc4-vm2](imagens/g1-pc4-vm2_identidade.png)
+
+Para verificar as chaves de identificação SSH, foi executado o seguinte comando nas duas máquinas:
+
+```bash
+ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub
+```
+
+A comparação das impressões digitais (fingerprints) confirmou que as duas máquinas virtuais possuem chaves de identificação ED25519 distintas.
+
+![Fingerprint da chave SSH da g1-pc4-vm1](imagens/g1-pc4-vm1_fingerprint.png)
+
+![Fingerprint da chave SSH da g1-pc4-vm2](imagens/g1-pc4-vm2_fingerprint.png)
+
+Também foi verificado o funcionamento do serviço SSH nas duas máquinas:
+
+```bash
+systemctl status ssh --no-pager
+```
+
+O serviço apresentou o estado `active (running)` nas duas VMs, estando habilitado para iniciar automaticamente com o sistema operacional e escutando conexões na porta TCP 22.
+
+![Serviço SSH ativo na g1-pc4-vm1](imagens/g1-pc4-vm1_ssh_status.png)
+
+![Serviço SSH ativo na g1-pc4-vm2](imagens/g1-pc4-vm2_ssh_status.png)
+
+Resumo das identidades das duas máquinas:
+
+| Identidade | g1-pc4-vm1 | g1-pc4-vm2 |
+| --- | --- | --- |
+| Hostname | g1-pc4-vm1.grupo1.bsi-26-2.maceio.lab | g1-pc4-vm2.grupo1.bsi-26-2.maceio.lab |
+| MAC | 08:00:27:E6:96:F1 | 08:00:27:E7:30:7E |
+| machine-id | 8234afe4378242679cf6eacec5ddef96 | c6a4ed89884e44d292e8d994846eef3d |
+| Chaves SSH ED25519 | Próprias | Próprias |
+| Serviço SSH | active (running) | active (running) |
+
+As verificações confirmaram que as duas máquinas virtuais possuem identidades distintas, não sendo necessário realizar novas alterações nesses identificadores.
+
+### 6.8 Extension Pack
+
+Foi realizada a instalação do Oracle VirtualBox Extension Pack, versão **7.2.8 r173730**, correspondente à versão do VirtualBox utilizada no computador.
+
+A instalação foi verificada por meio do Gerenciador de Extensões do VirtualBox.
+
+| Informação | Resultado |
+| --- | --- |
+| Nome | Oracle VirtualBox Extension Pack |
+| Versão | 7.2.8 r173730 |
+| Estado | Ativo |
+
+![Extension Pack instalado e ativo no PC4](imagens/pc4_extension_pack.png)
+
+### 6.9 Dificuldades e soluções (PC4)
+
+| Problema | Causa | Solução |
+| --- | --- | --- |
+| Necessidade de associar manualmente a imagem ISO ao dispositivo óptico virtual | A imagem ISO precisava ser disponibilizada à VM para iniciar a instalação | Associação da ISO à controladora IDE em Configurações → Armazenamento |
+| Disponibilidade de uma versão mais recente do instalador durante a instalação | O instalador identificou uma atualização disponível | Selecionada a opção *Continue without updating*, mantendo a versão presente na ISO |
+| Particionamento precisava seguir os tamanhos estabelecidos no roteiro | Necessidade de definir manualmente as partições e os volumes lógicos | Utilização de *Custom storage layout* com LVM, criando `/boot`, volume raiz e Swap |
+| *Kernel panic — System is deadlocked on memory* ao iniciar com 512 MB | Memória RAM insuficiente durante a inicialização do sistema | Memória RAM ajustada para 768 MB nas duas máquinas virtuais |
+| VirtualBox não encontrou a interface física `Realtek PCIe GbE Family Controller` | A VM estava configurada para utilizar uma interface física indisponível no computador em que foi aberta | Ajuste da interface física selecionada nas configurações de rede do VirtualBox |
+| Script de validação apresentava `GRUPO=0` e usuários fictícios | O script foi baixado com as configurações padrão do grupo modelo | Edição do arquivo `validacao-pf.sh` pelo Nano, definindo `GRUPO=1` e os quatro usuários do grupo |
+
+![Erro de interface física de rede no VirtualBox](imagens/g1-pc4-vm1_erro_interface.png)
+
