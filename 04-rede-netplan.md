@@ -662,5 +662,5 @@ Todos os testes foram concluídos com sucesso, confirmando a conectividade entre
 | g1-pc2-vm2 | 192.168.26.20/28 | 192.168.26.31 | Sim | [imagem](imagens/g1-pc2-vm2_ip_addr.png) |
 | g1-pc3-vm1 | 192.168.26.21/28 | 192.168.26.31	| Sim | X
 | g1-pc3-vm2 | 192.168.26.22/28 | 192.168.26.31	| Sim | X
-| g1-pc4-vm1 | 192.168.26.23/28 | 192.168.26.31 | A confirmar | [imagem](imagens/g1-pc4-vm1_netplan_ip.png) |
-| g1-pc4-vm2 | 192.168.26.24/28 | 192.168.26.31 | A confirmar | [imagem](imagens/g1-pc4-vm2_netplan_ip.png) |
+| g1-pc4-vm1 | 192.168.26.23/28 | 192.168.26.31 | Sim | [imagem](imagens/g1-pc4-vm1_netplan_ip.png) |
+| g1-pc4-vm2 | 192.168.26.24/28 | 192.168.26.31 | Sim | [imagem](imagens/g1-pc4-vm2_netplan_ip.png) |
