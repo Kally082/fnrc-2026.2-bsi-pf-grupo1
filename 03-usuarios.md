@@ -179,7 +179,117 @@ Na seção 4 do `validacao-pf.sh`, os 12 itens de usuários (existe, diretório 
 
 ## 6. Verificação — PC4 
 
-<!-- Vivian Pontes: cole aqui o getent passwd e o ls -l /home das suas duas VMs. -->
+### 6.1 g1-pc4-vm1
+
+Os usuários foram criados na máquina virtual base, ainda em NAT, utilizando uma estrutura de repetição `for`. Após a criação das contas, as senhas foram configuradas em lote por meio do comando `chpasswd`.
+
+A conferência das contas e dos diretórios pessoais apresentou os seguintes resultados:
+
+```bash
+$ getent passwd barbara.acioli vivian.santos kalline.freitas vivian.pontes
+barbara.acioli:x:1001:1001::/home/barbara.acioli:/bin/bash
+vivian.santos:x:1002:1002::/home/vivian.santos:/bin/bash
+kalline.freitas:x:1003:1003::/home/kalline.freitas:/bin/bash
+vivian.pontes:x:1004:1004::/home/vivian.pontes:/bin/bash
+$ ls -1 /home
+administrador
+barbara.acioli
+kalline.freitas
+vivian.pontes
+vivian.santos
+```
+
+![Usuários na g1-pc4-vm1](imagens/g1-pc4-vm1_usuarios.png)
+
+### 6.2 g1-pc4-vm2
+
+A `g1-pc4-vm2` foi criada a partir da clonagem da `g1-pc4-vm1`, após a criação dos usuários.
+
+A conferência confirmou que a máquina clonada possui as mesmas contas, identificadores, diretórios pessoais e shells da máquina original.
+
+```bash
+$ getent passwd barbara.acioli vivian.santos kalline.freitas vivian.pontes
+barbara.acioli:x:1001:1001::/home/barbara.acioli:/bin/bash
+vivian.santos:x:1002:1002::/home/vivian.santos:/bin/bash
+kalline.freitas:x:1003:1003::/home/kalline.freitas:/bin/bash
+vivian.pontes:x:1004:1004::/home/vivian.pontes:/bin/bash
+$ ls -1 /home
+administrador
+barbara.acioli
+kalline.freitas
+vivian.pontes
+vivian.santos
+```
+
+![Usuários na g1-pc4-vm2](imagens/g1-pc4-vm2_usuarios.png)
+
+### 6.3 Teste de login com o usuário pessoal
+
+A autenticação com o usuário `vivian.pontes` foi verificada por meio de conexões SSH entre as duas máquinas virtuais do PC4.
+
+**Acesso da g1-pc4-vm1 à g1-pc4-vm2:**
+
+```bash
+$ ssh vivian.pontes@g1-pc4-vm2
+Password:
+Welcome to Ubuntu 22.04.5 LTS
+...
+vivian.pontes@g1-pc4-vm2:~$ hostname -f
+g1-pc4-vm2.grupo1.bsi-26-2.maceio.lab
+vivian.pontes@g1-pc4-vm2:~$ whoami
+vivian.pontes
+```
+
+![Login como vivian.pontes na g1-pc4-vm2](imagens/g1-pc4-vm1_ssh_vm2.png)
+
+**Acesso da g1-pc4-vm2 à g1-pc4-vm1:**
+
+```bash
+$ ssh vivian.pontes@g1-pc4-vm1
+Password:
+Welcome to Ubuntu 22.04.5 LTS
+...
+vivian.pontes@g1-pc4-vm1:~$ hostname -f
+g1-pc4-vm1.grupo1.bsi-26-2.maceio.lab
+vivian.pontes@g1-pc4-vm1:~$ whoami
+vivian.pontes
+```
+
+![Login como vivian.pontes na g1-pc4-vm1](imagens/g1-pc4-vm2_ssh_encerramento.png)
+
+Os testes confirmaram que o usuário `vivian.pontes` consegue se autenticar nas duas máquinas virtuais do PC4.
+
+### 6.4 Validação pelo script
+
+O script `validacao-pf.sh` foi executado nas duas máquinas virtuais do PC4:
+
+```bash
+sudo bash validacao-pf.sh | tee validacao-$(hostname -s).txt
+```
+
+Na seção 4 do `validacao-pf.sh`, os 12 itens de usuários (existência da conta, diretório pessoal e shell, para cada uma das quatro contas) passaram nas duas VMs do PC4.
+
+```text
+[PASSOU] Usuário 'vivian.santos' existe
+[PASSOU] Diretório /home/vivian.santos existe
+[PASSOU] Shell de 'vivian.santos' é /bin/bash
+[PASSOU] Usuário 'kalline.freitas' existe
+[PASSOU] Diretório /home/kalline.freitas existe
+[PASSOU] Shell de 'kalline.freitas' é /bin/bash
+[PASSOU] Usuário 'vivian.pontes' existe
+[PASSOU] Diretório /home/vivian.pontes existe
+[PASSOU] Shell de 'vivian.pontes' é /bin/bash
+```
+
+As duas máquinas apresentaram 52 verificações aprovadas, 12 falhas e nenhum aviso, com aproveitamento geral de 81%.
+
+As falhas estavam relacionadas exclusivamente à conectividade com as seis máquinas virtuais dos demais computadores do grupo. Não foram identificadas falhas relacionadas à configuração dos usuários.
+
+![Validação de usuários na g1-pc4-vm1](imagens/g1-pc4-vm1_validacao_preliminar.png)
+
+![Validação de usuários na g1-pc4-vm2](imagens/g1-pc4-vm2_validacao_preliminar.png)
+
+---
 
 ---
 
@@ -203,4 +313,4 @@ Na seção 4 do `validacao-pf.sh`, os 12 itens de usuários (existe, diretório 
 | PC1 | Nenhum | — | — |
 | PC2 | Nenhum | — | — |
 | PC3 | Nenhum | — | — |
-| PC4 | — | — | — |
+| PC4 | Erro de sintaxe durante a criação automatizada dos usuários | Ausência da palavra reservada `in` na estrutura de repetição `for` | Correção da sintaxe do comando e execução novamente do laço, criando as quatro contas com sucesso |
