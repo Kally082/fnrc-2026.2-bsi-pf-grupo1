@@ -246,9 +246,195 @@ Linha da própria máquina no `/etc/hosts`:
 
 ---
 
-## 6. PC4 
 
-<!-- Vivian Pontes: hostname, /etc/hosts e getent das suas duas VMs. -->
+## 6. PC4
+
+### 6.1 g1-pc4-vm1
+
+A máquina virtual base possuía inicialmente o hostname `ubuntuserver`. Para adequar sua identificação ao padrão estabelecido pelo Grupo 1, foi configurado o FQDN correspondente à primeira máquina virtual do PC4.
+
+```bash
+$ sudo hostnamectl set-hostname g1-pc4-vm1.grupo1.bsi-26-2.maceio.lab
+$ hostname
+g1-pc4-vm1.grupo1.bsi-26-2.maceio.lab
+$ getent hosts g1-pc4-vm2
+192.168.26.24   g1-pc4-vm2.grupo1.bsi-26-2.maceio.lab g1-pc4-vm2
+```
+
+Linha da própria máquina no `/etc/hosts`:
+
+```text
+127.0.1.1 g1-pc4-vm1.grupo1.bsi-26-2.maceio.lab g1-pc4-vm1
+```
+
+A conferência do arquivo foi realizada utilizando:
+
+```bash
+$ cat /etc/hosts
+```
+
+Conteúdo do arquivo:
+
+```text
+127.0.0.1 localhost
+127.0.1.1 g1-pc4-vm1.grupo1.bsi-26-2.maceio.lab g1-pc4-vm1
+
+# The following lines are desirable for IPv6 capable hosts
+::1     ip6-localhost ip6-loopback
+fe00::0 ip6-localnet
+ff00::0 ip6-mcastprefix
+ff02::1 ip6-allnodes
+ff02::2 ip6-allrouters
+
+# Grupo 1 - bsi-26-2.maceio.lab
+
+192.168.26.17 g1-pc1-vm1.grupo1.bsi-26-2.maceio.lab g1-pc1-vm1
+192.168.26.18 g1-pc1-vm2.grupo1.bsi-26-2.maceio.lab g1-pc1-vm2
+192.168.26.19 g1-pc2-vm1.grupo1.bsi-26-2.maceio.lab g1-pc2-vm1
+192.168.26.20 g1-pc2-vm2.grupo1.bsi-26-2.maceio.lab g1-pc2-vm2
+192.168.26.21 g1-pc3-vm1.grupo1.bsi-26-2.maceio.lab g1-pc3-vm1
+192.168.26.22 g1-pc3-vm2.grupo1.bsi-26-2.maceio.lab g1-pc3-vm2
+192.168.26.23 g1-pc4-vm1.grupo1.bsi-26-2.maceio.lab g1-pc4-vm1
+192.168.26.24 g1-pc4-vm2.grupo1.bsi-26-2.maceio.lab g1-pc4-vm2
+```
+
+O arquivo apresentou corretamente as oito máquinas virtuais do grupo, com seus respectivos endereços IP, FQDNs e nomes curtos.
+
+![/etc/hosts da g1-pc4-vm1](imagens/g1-pc4-vm1_hosts.png)
+
+![Hostname e getent na g1-pc4-vm1](imagens/g1-pc4-vm1_resolucao_nomes.png)
+
+Após a configuração do endereço IP estático, foi realizado um teste de conectividade utilizando o nome curto da `g1-pc4-vm2`:
+
+```bash
+$ ping -c 4 g1-pc4-vm2
+PING g1-pc4-vm2.grupo1.bsi-26-2.maceio.lab (192.168.26.24) 56(84) bytes of data.
+64 bytes from g1-pc4-vm2.grupo1.bsi-26-2.maceio.lab (192.168.26.24): icmp_seq=1 ttl=64 time=0.948 ms
+64 bytes from g1-pc4-vm2.grupo1.bsi-26-2.maceio.lab (192.168.26.24): icmp_seq=2 ttl=64 time=0.971 ms
+64 bytes from g1-pc4-vm2.grupo1.bsi-26-2.maceio.lab (192.168.26.24): icmp_seq=3 ttl=64 time=0.967 ms
+64 bytes from g1-pc4-vm2.grupo1.bsi-26-2.maceio.lab (192.168.26.24): icmp_seq=4 ttl=64 time=2.14 ms
+
+--- g1-pc4-vm2.grupo1.bsi-26-2.maceio.lab ping statistics ---
+4 packets transmitted, 4 received, 0% packet loss, time 3004ms
+rtt min/avg/max/mdev = 0.948/1.256/2.141/0.510 ms
+```
+
+O ping pelo nome curto `g1-pc4-vm2` apresentou o FQDN e o endereço IP `192.168.26.24`, confirmando o funcionamento da resolução de nomes pelo `/etc/hosts`.
+
+![Ping por IP e nome curto da g1-pc4-vm1 para a g1-pc4-vm2](imagens/g1-pc4-vm1_ping.png)
+
+Também foi realizada a resolução de nomes e o teste de conectividade utilizando diretamente o FQDN da `g1-pc4-vm2`:
+
+```bash
+$ getent hosts g1-pc4-vm2.grupo1.bsi-26-2.maceio.lab
+192.168.26.24   g1-pc4-vm2.grupo1.bsi-26-2.maceio.lab g1-pc4-vm2
+
+$ ping -c 4 g1-pc4-vm2.grupo1.bsi-26-2.maceio.lab
+PING g1-pc4-vm2.grupo1.bsi-26-2.maceio.lab (192.168.26.24) 56(84) bytes of data.
+64 bytes from g1-pc4-vm2.grupo1.bsi-26-2.maceio.lab (192.168.26.24): icmp_seq=1 ttl=64 time=1.44 ms
+64 bytes from g1-pc4-vm2.grupo1.bsi-26-2.maceio.lab (192.168.26.24): icmp_seq=2 ttl=64 time=2.40 ms
+64 bytes from g1-pc4-vm2.grupo1.bsi-26-2.maceio.lab (192.168.26.24): icmp_seq=3 ttl=64 time=3.07 ms
+64 bytes from g1-pc4-vm2.grupo1.bsi-26-2.maceio.lab (192.168.26.24): icmp_seq=4 ttl=64 time=2.20 ms
+
+--- g1-pc4-vm2.grupo1.bsi-26-2.maceio.lab ping statistics ---
+4 packets transmitted, 4 received, 0% packet loss, time 3007ms
+rtt min/avg/max/mdev = 1.441/2.276/3.070/0.580 ms
+```
+
+O resultado confirmou que a `g1-pc4-vm1` consegue resolver o nome completo da `g1-pc4-vm2` e estabelecer comunicação com ela, sem perda de pacotes.
+
+![Resolução de nomes e ping pelo FQDN da g1-pc4-vm2](imagens/g1-pc4-vm1_ping_fqdn.png)
+
+### 6.2 g1-pc4-vm2
+
+Após a clonagem, a segunda máquina virtual do PC4 foi configurada com sua própria identidade, incluindo o FQDN e a linha `127.0.1.1` do arquivo `/etc/hosts`.
+
+A configuração foi conferida por meio dos seguintes comandos:
+
+```bash
+$ hostname
+g1-pc4-vm2.grupo1.bsi-26-2.maceio.lab
+$ getent hosts g1-pc4-vm1
+192.168.26.23   g1-pc4-vm1.grupo1.bsi-26-2.maceio.lab g1-pc4-vm1
+```
+
+Linha da própria máquina no `/etc/hosts`:
+
+```text
+127.0.1.1 g1-pc4-vm2.grupo1.bsi-26-2.maceio.lab g1-pc4-vm2
+```
+
+O conteúdo do arquivo foi conferido utilizando:
+
+```bash
+$ cat /etc/hosts
+```
+
+O bloco com as oito máquinas virtuais do Grupo 1 é igual ao configurado na `g1-pc4-vm1`, alterando-se apenas a linha `127.0.1.1`, que identifica a própria máquina.
+
+![/etc/hosts da g1-pc4-vm2](imagens/g1-pc4-vm2_hosts.png)
+
+![Hostname e getent na g1-pc4-vm2](imagens/g1-pc4-vm2_resolucao_nomes.png)
+
+Também foi realizado um teste de conectividade utilizando o nome curto da `g1-pc4-vm1`:
+
+```bash
+$ ping -c 4 g1-pc4-vm1
+PING g1-pc4-vm1.grupo1.bsi-26-2.maceio.lab (192.168.26.23) 56(84) bytes of data.
+64 bytes from g1-pc4-vm1.grupo1.bsi-26-2.maceio.lab (192.168.26.23): icmp_seq=1 ttl=64 time=0.889 ms
+64 bytes from g1-pc4-vm1.grupo1.bsi-26-2.maceio.lab (192.168.26.23): icmp_seq=2 ttl=64 time=1.49 ms
+64 bytes from g1-pc4-vm1.grupo1.bsi-26-2.maceio.lab (192.168.26.23): icmp_seq=3 ttl=64 time=2.03 ms
+64 bytes from g1-pc4-vm1.grupo1.bsi-26-2.maceio.lab (192.168.26.23): icmp_seq=4 ttl=64 time=1.92 ms
+
+--- g1-pc4-vm1.grupo1.bsi-26-2.maceio.lab ping statistics ---
+4 packets transmitted, 4 received, 0% packet loss, time 3003ms
+rtt min/avg/max/mdev = 0.889/1.582/2.031/0.448 ms
+```
+
+O ping pelo nome curto `g1-pc4-vm1` apresentou o FQDN e o endereço IP `192.168.26.23`, confirmando a resolução correta do nome.
+
+![Ping por IP e nome curto da g1-pc4-vm2 para a g1-pc4-vm1](imagens/g1-pc4-vm2_ping.png)
+
+Também foi realizada a resolução de nomes e o teste de conectividade utilizando diretamente o FQDN da `g1-pc4-vm1`:
+
+```bash
+$ getent hosts g1-pc4-vm1.grupo1.bsi-26-2.maceio.lab
+192.168.26.23   g1-pc4-vm1.grupo1.bsi-26-2.maceio.lab g1-pc4-vm1
+
+$ ping -c 4 g1-pc4-vm1.grupo1.bsi-26-2.maceio.lab
+PING g1-pc4-vm1.grupo1.bsi-26-2.maceio.lab (192.168.26.23) 56(84) bytes of data.
+64 bytes from g1-pc4-vm1.grupo1.bsi-26-2.maceio.lab (192.168.26.23): icmp_seq=1 ttl=64 time=1.33 ms
+64 bytes from g1-pc4-vm1.grupo1.bsi-26-2.maceio.lab (192.168.26.23): icmp_seq=2 ttl=64 time=2.00 ms
+64 bytes from g1-pc4-vm1.grupo1.bsi-26-2.maceio.lab (192.168.26.23): icmp_seq=3 ttl=64 time=2.56 ms
+64 bytes from g1-pc4-vm1.grupo1.bsi-26-2.maceio.lab (192.168.26.23): icmp_seq=4 ttl=64 time=3.40 ms
+
+--- g1-pc4-vm1.grupo1.bsi-26-2.maceio.lab ping statistics ---
+4 packets transmitted, 4 received, 0% packet loss, time 3005ms
+rtt min/avg/max/mdev = 1.334/2.323/3.398/0.757 ms
+```
+
+O resultado confirmou que a `g1-pc4-vm2` consegue resolver o nome completo da `g1-pc4-vm1` e estabelecer comunicação com ela, sem perda de pacotes.
+
+![Resolução de nomes e ping pelo FQDN da g1-pc4-vm1](imagens/g1-pc4-vm2_ping_fqdn.png)
+
+Os testes realizados confirmaram o funcionamento da resolução de nomes e da conectividade entre as duas máquinas virtuais do PC4, tanto pelo nome curto quanto pelo FQDN.
+
+| Origem | Destino | Tipo de resolução | Pacotes enviados | Pacotes recebidos | Perda |
+| --- | --- | --- | --- | --- | --- |
+| g1-pc4-vm1 | g1-pc4-vm2 | Nome curto | 4 | 4 | 0% |
+| g1-pc4-vm1 | g1-pc4-vm2 | FQDN | 4 | 4 | 0% |
+| g1-pc4-vm2 | g1-pc4-vm1 | Nome curto | 4 | 4 | 0% |
+| g1-pc4-vm2 | g1-pc4-vm1 | FQDN | 4 | 4 | 0% |
+
+### 6.3 Dificuldades e soluções (PC4)
+
+| Problema | Causa | Solução |
+| --- | --- | --- |
+| A máquina virtual base possuía inicialmente o hostname `ubuntuserver` | Nome definido durante a instalação do Ubuntu Server, antes da padronização das máquinas do grupo | Configuração do FQDN correspondente à g1-pc4-vm1 utilizando `hostnamectl set-hostname` |
+| Necessidade de individualizar a identificação da máquina clonada | A clonagem pode preservar as configurações de identificação da máquina original | Configuração do FQDN e da linha `127.0.1.1` correspondentes à g1-pc4-vm2 |
+
+Durante as verificações finais dos arquivos `/etc/hosts`, não foram identificados erros nos endereços IP, FQDNs ou nomes curtos cadastrados. Os testes de resolução de nomes e conectividade foram concluídos com sucesso nas duas máquinas virtuais, sem perda de pacotes.
+
 
 ---
 
@@ -262,5 +448,5 @@ Linha da própria máquina no `/etc/hosts`:
 | g1-pc2-vm2 | ✅ | ✅ | ✅ |
 | g1-pc3-vm1 | ✅ | ✅ | ✅ |
 | g1-pc3-vm2 | ✅ | ✅ | ✅ |
-| g1-pc4-vm1 | | | |
-| g1-pc4-vm2 | | | |
+| g1-pc4-vm1 | ✅ | ✅ | ✅ |
+| g1-pc4-vm2 | ✅ | ✅ | ✅ |
