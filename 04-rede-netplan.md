@@ -376,9 +376,281 @@ O `ttl=64` chega sem ser decrementado, porque o pacote não passa por nenhum rot
 
 ## 6. PC4 
 
-<!-- Vivian Pontes: placa usada na ponte, cat do netplan, ip addr e ip route das suas duas VMs. -->
+### 6.1 VirtualBox
+
+As duas máquinas virtuais do PC4 foram inicialmente configuradas com o Adaptador 1 em modo NAT, permitindo o acesso à Internet para a instalação dos pacotes necessários e o download do script de validação.
+
+Durante essa etapa, as máquinas virtuais receberam o endereço IPv4 `10.0.2.15/24` por meio do DHCP do VirtualBox.
+
+![Configuração NAT da g1-pc4-vm1](imagens/g1-pc4-vm1_rede_nat.png)
+
+![Configuração NAT da g1-pc4-vm2](imagens/g1-pc4-vm2_rede_nat.png)
+
+Posteriormente, durante a preparação da rede do projeto, foi identificada uma dificuldade relacionada à interface física selecionada no VirtualBox. A interface `Realtek PCIe GbE Family Controller` não estava disponível no computador em que a máquina virtual foi aberta.
+
+![Erro relacionado à interface física de rede](imagens/g1-pc4-vm1_erro_interface.png)
+
+Antes da configuração definitiva dos endereços IP estáticos, as máquinas virtuais apresentavam os seguintes endereços recebidos dinamicamente:
+
+| VM | Endereço IPv4 | Broadcast | Atribuição |
+| --- | --- | --- | --- |
+| g1-pc4-vm1 | 172.20.21.161/22 | 172.20.23.255 | DHCP |
+| g1-pc4-vm2 | 172.20.21.162/22 | 172.20.23.255 | DHCP |
+
+Esses endereços não correspondiam à rede definida para o Grupo 1 (`192.168.26.16/28`), sendo necessária a correção dos arquivos Netplan.
+
+![Endereço dinâmico da g1-pc4-vm1](imagens/g1-pc4-vm1_dhcp_antes.png)
+
+![Endereço dinâmico da g1-pc4-vm2](imagens/g1-pc4-vm2_dhcp_antes.png)
+
+### 6.2 g1-pc4-vm1 (192.168.26.23/28)
+
+O arquivo Netplan disponível na máquina virtual era o `50-cloud-init.yaml`, gerado pelo cloud-init.
+
+```bash
+$ ls /etc/netplan/
+50-cloud-init.yaml
+50-cloud-init.yaml.bak
+```
+
+Ao consultar o conteúdo do arquivo, verificou-se que o DHCP estava habilitado:
+
+```yaml
+network:
+  ethernets:
+    enp0s3:
+      dhcp4: true
+  version: 2
+```
+
+Para configurar o endereço IP estático, foi realizada a edição do arquivo:
+
+```bash
+sudo nano /etc/netplan/50-cloud-init.yaml
+```
+
+A configuração final ficou definida da seguinte forma:
+
+```yaml
+network:
+  version: 2
+  renderer: networkd
+  ethernets:
+    enp0s3:
+      dhcp4: false
+      addresses:
+        - 192.168.26.23/28
+```
+
+Após a edição, foram executados os comandos de validação e aplicação da configuração:
+
+```bash
+sudo netplan generate
+sudo netplan apply
+```
+
+A configuração de rede pelo cloud-init também foi desativada para evitar que o endereço IP estático fosse substituído novamente por uma configuração DHCP.
+
+```bash
+sudo nano /etc/cloud/cloud.cfg.d/99-disable-network-config.cfg
+```
+
+Conteúdo do arquivo:
+
+```yaml
+network: {config: disabled}
+```
+
+A configuração foi conferida por meio dos seguintes comandos:
+
+```bash
+$ hostname
+g1-pc4-vm1.grupo1.bsi-26-2.maceio.lab
+
+$ sudo cat /etc/netplan/50-cloud-init.yaml
+network:
+  version: 2
+  renderer: networkd
+  ethernets:
+    enp0s3:
+      dhcp4: false
+      addresses:
+        - 192.168.26.23/28
+
+$ ip -4 addr show enp0s3
+2: enp0s3: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc fq_codel state UP group default qlen 1000
+    inet 192.168.26.23/28 brd 192.168.26.31 scope global enp0s3
+       valid_lft forever preferred_lft forever
+```
+
+O resultado confirmou que o endereço IP estático foi aplicado corretamente, com o prefixo `/28` e o endereço de broadcast `192.168.26.31`, conforme o planejamento da rede do grupo.
+
+Arquivo no repositório: [`configs/netplan/g1-pc4-vm1.yaml`](configs/netplan/g1-pc4-vm1.yaml)
+
+![Netplan e endereço IP da g1-pc4-vm1](imagens/g1-pc4-vm1_netplan_ip.png)
+
+### 6.3 g1-pc4-vm2 (192.168.26.24/28)
+
+Assim como na VM1, a `g1-pc4-vm2` apresentava o arquivo `50-cloud-init.yaml` com o DHCP habilitado.
+
+```bash
+$ ls /etc/netplan/
+50-cloud-init.yaml
+```
+
+Inicialmente, foi desativado o gerenciamento da configuração de rede pelo cloud-init:
+
+```bash
+sudo nano /etc/cloud/cloud.cfg.d/99-disable-network-config.cfg
+```
+
+Conteúdo do arquivo:
+
+```yaml
+network: {config: disabled}
+```
+
+Em seguida, foi realizada uma cópia de segurança do arquivo Netplan original:
+
+```bash
+sudo cp /etc/netplan/50-cloud-init.yaml /etc/netplan/50-cloud-init.yaml.bak
+```
+
+O arquivo foi editado para configurar o endereço IP estático correspondente à segunda máquina virtual do PC4:
+
+```bash
+sudo nano /etc/netplan/50-cloud-init.yaml
+```
+
+Configuração final:
+
+```yaml
+network:
+  version: 2
+  renderer: networkd
+  ethernets:
+    enp0s3:
+      dhcp4: false
+      addresses:
+        - 192.168.26.24/28
+```
+
+Após a edição, foram executados os comandos:
+
+```bash
+$ sudo netplan generate
+
+$ sudo netplan apply
+WARNING:root:Cannot call Open vSwitch: ovsdb-server.service is not running.
+```
+
+O aviso relacionado ao Open vSwitch não impediu a aplicação da configuração, uma vez que o gerenciamento de rede está sendo realizado pelo `systemd-networkd`.
+
+![Aviso do Open vSwitch durante a aplicação do Netplan](imagens/g1-pc4-vm2_aviso_openvswitch.png)
+
+A configuração foi conferida:
+
+```bash
+$ hostname
+g1-pc4-vm2.grupo1.bsi-26-2.maceio.lab
+
+$ sudo cat /etc/netplan/50-cloud-init.yaml
+network:
+  version: 2
+  renderer: networkd
+  ethernets:
+    enp0s3:
+      dhcp4: false
+      addresses:
+        - 192.168.26.24/28
+
+$ ip -4 addr show enp0s3
+2: enp0s3: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc fq_codel state UP group default qlen 1000
+    inet 192.168.26.24/28 brd 192.168.26.31 scope global enp0s3
+       valid_lft forever preferred_lft forever
+```
+
+O endereço IP estático da VM2 foi aplicado corretamente, assim como o prefixo e o endereço de broadcast.
+
+Arquivo no repositório: [`configs/netplan/g1-pc4-vm2.yaml`](configs/netplan/g1-pc4-vm2.yaml)
+
+![Netplan e endereço IP da g1-pc4-vm2](imagens/g1-pc4-vm2_netplan_ip.png)
+
+### 6.4 Primeiro teste entre as VMs do PC4
+
+Após a configuração dos endereços IP estáticos, foram realizados testes de conectividade entre as duas máquinas virtuais do PC4, utilizando o comando `ping`.
+
+**Teste da g1-pc4-vm1 para a g1-pc4-vm2:**
+
+```bash
+administrador@g1-pc4-vm1:~$ ping -c 4 192.168.26.24
+PING 192.168.26.24 (192.168.26.24) 56(84) bytes of data.
+64 bytes from 192.168.26.24: icmp_seq=1 ttl=64 time=3.88 ms
+64 bytes from 192.168.26.24: icmp_seq=2 ttl=64 time=1.71 ms
+64 bytes from 192.168.26.24: icmp_seq=3 ttl=64 time=1.14 ms
+64 bytes from 192.168.26.24: icmp_seq=4 ttl=64 time=1.09 ms
+
+--- 192.168.26.24 ping statistics ---
+4 packets transmitted, 4 received, 0% packet loss, time 3006ms
+rtt min/avg/max/mdev = 1.087/1.951/3.875/1.136 ms
+```
+
+![Ping da VM1 para a VM2](imagens/g1-pc4-vm1_ping.png)
+
+**Teste da g1-pc4-vm2 para a g1-pc4-vm1:**
+
+```bash
+administrador@g1-pc4-vm2:~$ ping -c 4 192.168.26.23
+PING 192.168.26.23 (192.168.26.23) 56(84) bytes of data.
+64 bytes from 192.168.26.23: icmp_seq=1 ttl=64 time=1.63 ms
+64 bytes from 192.168.26.23: icmp_seq=2 ttl=64 time=1.82 ms
+64 bytes from 192.168.26.23: icmp_seq=3 ttl=64 time=1.75 ms
+64 bytes from 192.168.26.23: icmp_seq=4 ttl=64 time=2.38 ms
+
+--- 192.168.26.23 ping statistics ---
+4 packets transmitted, 4 received, 0% packet loss, time 3004ms
+rtt min/avg/max/mdev = 1.628/1.893/2.376/0.286 ms
+```
+
+![Ping da VM2 para a VM1](imagens/g1-pc4-vm2_ping.png)
+
+Também foram realizados testes utilizando os nomes das máquinas:
+
+```bash
+# Na g1-pc4-vm1
+ping -c 4 g1-pc4-vm2
+
+# Na g1-pc4-vm2
+ping -c 4 g1-pc4-vm1
+```
+
+Resultado dos testes:
+
+| Origem | Destino | Tipo de teste | Pacotes enviados | Pacotes recebidos | Perda |
+| --- | --- | --- | --- | --- | --- |
+| g1-pc4-vm1 | g1-pc4-vm2 | IP | 4 | 4 | 0% |
+| g1-pc4-vm2 | g1-pc4-vm1 | IP | 4 | 4 | 0% |
+| g1-pc4-vm1 | g1-pc4-vm2 | Nome | 4 | 4 | 0% |
+| g1-pc4-vm2 | g1-pc4-vm1 | Nome | 4 | 4 | 0% |
+
+O `ttl=64` é compatível com a comunicação direta entre as máquinas virtuais no mesmo segmento de rede, sem a passagem por roteadores.
+
+Todos os testes foram concluídos com sucesso, confirmando a conectividade entre as duas máquinas virtuais do PC4 e a resolução dos seus nomes.
+
+### 6.5 Dificuldades e soluções (PC4)
+
+| Problema | Causa | Solução |
+| --- | --- | --- |
+| VirtualBox não encontrou a interface `Realtek PCIe GbE Family Controller` | A interface física anteriormente selecionada não estava disponível no computador utilizado | Revisão das configurações do adaptador de rede do VirtualBox |
+| Arquivo Netplan com nome diferente do apresentado no roteiro (`50-cloud-init.yaml`) | Arquivo gerado automaticamente pelo cloud-init | Edição do arquivo existente, mantendo o nome original |
+| Máquinas virtuais receberam os endereços `172.20.21.161/22` e `172.20.21.162/22` | DHCP habilitado nos arquivos Netplan | Configuração de `dhcp4: false` e dos endereços IP estáticos definidos para o PC4 |
+| Possibilidade de o Netplan voltar à configuração DHCP após reinicialização | Gerenciamento automático da rede pelo cloud-init | Criação do arquivo `99-disable-network-config.cfg` com `network: {config: disabled}` nas duas VMs |
+| Endereço IP da VM1 digitado como `192.186.26.23/28` | Erro de digitação | Correção para `192.168.26.23/28` antes da aplicação definitiva |
+| Erro `No such file or directory` ao consultar o Netplan | Nome do arquivo digitado com ponto no lugar do hífen (`50-cloud.init.yaml`) | Utilização do nome correto ou do comando `sudo cat /etc/netplan/*.yaml` |
+| Aviso `Cannot call Open vSwitch: ovsdb-server.service is not running` | Serviço Open vSwitch não estava em execução e não era utilizado na configuração adotada | Conferência do endereço IP após o `netplan apply`, confirmando a aplicação correta da configuração |
 
 ---
+
 
 ## 7. Resumo das 8 VMs
 
@@ -390,5 +662,5 @@ O `ttl=64` chega sem ser decrementado, porque o pacote não passa por nenhum rot
 | g1-pc2-vm2 | 192.168.26.20/28 | 192.168.26.31 | Sim | [imagem](imagens/g1-pc2-vm2_ip_addr.png) |
 | g1-pc3-vm1 | 192.168.26.21/28 | 192.168.26.31	| Sim | X
 | g1-pc3-vm2 | 192.168.26.22/28 | 192.168.26.31	| Sim | X
-| g1-pc4-vm1 | | | | |
-| g1-pc4-vm2 | | | | |
+| g1-pc4-vm1 | 192.168.26.23/28 | 192.168.26.31 | A confirmar | [imagem](imagens/g1-pc4-vm1_netplan_ip.png) |
+| g1-pc4-vm2 | 192.168.26.24/28 | 192.168.26.31 | A confirmar | [imagem](imagens/g1-pc4-vm2_netplan_ip.png) |
