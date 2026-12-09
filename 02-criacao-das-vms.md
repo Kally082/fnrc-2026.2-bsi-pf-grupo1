@@ -457,7 +457,7 @@ $ sudo apt install -y net-tools traceroute
 $ wget https://raw.githubusercontent.com/alaelson/fnrc_bsi_2026.2/main/projeto-final/validacao-pf.sh
 ...
 $ ls -l validacao-pf.sh
-PREENCHER: colar a saída do ls -l
+-rw-rw-r-- 1 administrador administrador 9718 Nov 26 19:35 validacao-pf.sh
 ```
 
 Configuração do script (seção *CONFIGURAÇÃO DO GRUPO*):
@@ -546,7 +546,7 @@ $ grep 127.0.1.1 /etc/hosts
 | Identidade | g1-pc3-vm1 | g1-pc3-vm2 |
 | --- | --- | --- |
 | Hostname | g1-pc3-vm1.grupo1.bsi-26-2.maceio.lab | g1-pc3-vm2.grupo1.bsi-26-2.maceio.lab |
-| MAC | 08:00:27:39:A8:E6 | PREENCHER |
+| MAC | 08:00:27:39:A8:E6 | 08:00:27:A2:20:3C |
 | machine-id | 8e04cd96d6ce450cbc8e31ccb34eaf5d | 3e143084f238487f8b3be605716a5ea6 |
 | Chaves SSH | originais | geradas de novo |
 

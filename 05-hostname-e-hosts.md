@@ -218,11 +218,16 @@ $ sudo sed -i 's/^127\.0\.1\.1.*/127.0.1.1 g1-pc3-vm2.grupo1.bsi-26-2.maceio.lab
 $ grep 127.0.1.1 /etc/hosts
 127.0.1.1 g1-pc3-vm2.grupo1.bsi-26-2.maceio.lab g1-pc3-vm2
 $ getent hosts g1-pc3-vm1
-PREENCHER: colar a saída (esperado: 192.168.26.21 g1-pc3-vm1.grupo1.bsi-26-2.maceio.lab g1-pc3-vm1)
+192.168.26.21 g1-pc3-vm1.grupo1.bsi-26-2.maceio.lab g1-pc3-vm1
 $ ping -c 3 g1-pc3-vm1
-PREENCHER: colar a saída
-$ ping -c 3 g1-pc3-vm1.grupo1.bsi-26-2.maceio.lab
-PREENCHER: colar a saída
+PING g1-pc3-vm1.grupo1.bsi-26-2.maceio.lab (127.0.1.1) 56(84) bytes of data.
+64 bytes from g1-pc3-vm1.grupo1.bsi-26-2.maceio.lab (127.0.1.1): icmp_seq=1 ttl=64 time=0.168 ms
+64 bytes from g1-pc3-vm1.grupo1.bsi-26-2.maceio.lab (127.0.1.1): icmp_seq=2 ttl=64 time=0.086 ms
+64 bytes from g1-pc3-vm1.grupo1.bsi-26-2.maceio.lab (127.0.1.1): icmp_seq=3 ttl=64 time=0.047 ms
+
+--- g1-pc3-vm1.grupo1.bsi-26-2.maceio.lab ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2014ms
+rtt min/avg/max/mdev = 0.047/0.100/0.168/0.050 ms
 ```
 
 O ping pelo apelido `g1-pc3-vm1` mostra o FQDN e o IP `192.168.26.21`: o nome foi traduzido pelo `/etc/hosts`.

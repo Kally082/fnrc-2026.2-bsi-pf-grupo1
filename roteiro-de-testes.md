@@ -56,7 +56,7 @@ ss -ltn
 
 Se `enp0s3` não existir, use `ip -br link` para identificar a interface correta e adapte os comandos. Se for preciso corrigir o Netplan, confira o nome do arquivo com `ls /etc/netplan/` antes de editar e aplicar.
 
-![Conferencia local IP .23/28](g1-pc4-vm1_netplan_ip.png)
+![Conferencia local IP .23/28](/imagens/g1-pc4-vm1_netplan_ip.png)
 
 ### 2.2. Conferir os nomes
 
@@ -72,11 +72,11 @@ Em todas as VMs, confira se `/etc/hosts` contém as oito associações abaixo (p
 192.168.26.23 g1-pc4-vm1.grupo1.bsi-26-2.maceio.lab g1-pc4-vm1
 192.168.26.24 g1-pc4-vm2.grupo1.bsi-26-2.maceio.lab g1-pc4-vm2
 ```
-![Conferir os nomes](g1-pc4-vm1_hosts.png)
-![/etc/hosts g1-pc1-vm1](g1-pc1-vm1_etc_hosts.png)
-![/etc/hosts g1-pc1-vm2](g1-pc1-vm2_etc_hosts.png)
-![/etc/hosts g1-pc2-vm2](g1-pc2-vm2_etc_hosts.png)
-![/etc/hosts g1-pc4-vm2](g1-pc4-vm2_hosts.png)
+![Conferir os nomes](/imagens/g1-pc4-vm1_hosts.png)
+![/etc/hosts g1-pc1-vm1](/imagens/g1-pc1-vm1_etc_hosts.png)
+![/etc/hosts g1-pc1-vm2](/imagens/g1-pc1-vm2_etc_hosts.png)
+![/etc/hosts g1-pc2-vm2](/imagens/g1-pc2-vm2_etc_hosts.png)
+![/etc/hosts g1-pc4-vm2](imagens/g1-pc4-vm2_hosts.png)
 ## 3. Combinações de comunicação
 
 | Combinação | Máquina A | Máquina B |
@@ -613,11 +613,11 @@ Na primeira conexão, o cliente pode perguntar se você confia na chave do servi
 
 **Atenção:** após autenticar, você continua fisicamente no PC de origem, mas seus comandos passam a rodar na VM de destino. Não feche a sessão até que a outra integrante confirme o acesso no console local do destino. Execute uma direção de cada vez dentro de cada combinação.
 
-![SSH ativo g1-pc1-vm1](g1-pc1-vm1_ssh_status.png)
-![SSH ativo g1-pc1-vm2](g1-pc1-vm2_ssh_status.png)
-![SSH ativo g1-pc2-vm2](g1-pc2-vm2_ssh_status.png)
-![SSH ativo g1-pc4-vm1](g1-pc4-vm1_ssh_status.png)
-![SSH ativo g1-pc4-vm2](g1-pc4-vm2_ssh_status.png)
+![SSH ativo g1-pc1-vm1](/imagens/g1-pc1-vm1_ssh_status.png)
+![SSH ativo g1-pc1-vm2](/imagens/g1-pc1-vm2_ssh_status.png)
+![SSH ativo g1-pc2-vm2](/imagens/g1-pc2-vm2_ssh_status.png)
+![SSH ativo g1-pc4-vm1](/imagens/g1-pc4-vm1_ssh_status.png)
+![SSH ativo g1-pc4-vm2](/imagens/g1-pc4-vm2_ssh_status.png)
 
 ### 5.2. SSH 01 — g1-pc1-vm1 → g1-pc3-vm2
 
@@ -1269,7 +1269,7 @@ Executar o script oficial `validacao-pf.sh` individualmente nas oito VMs, para c
 
 O arquivo deve estar disponível antes de ir ao laboratório, pois a rede final não possui acesso à internet. Se ainda não estiver disponível, obtenha a versão oficial pelo material da disciplina e transfira para cada VM de acordo com as orientações do professor.
 
-![Preparação da validação (GRUPO=1 e usuários)](g1-pc4-vm1_script_configurado.png)
+![Preparação da validação (GRUPO=1 e usuários)](/imagens/g1-pc4-vm1_script_configurado.png)
 
 ### 6.2. Validação 01 — g1-pc1-vm1
 
@@ -1567,7 +1567,7 @@ O Bash executa o script; o `echo` mostra o código retornado pela execução ant
 
 **Passo 5 — Conferir o resultado.** Leia todas as verificações exibidas. Espera-se que os requisitos exigidos pelo professor sejam aprovados. Código de saída zero, sozinho, não prova que todos os itens passaram. Se houver falhas, registre-as e corrija conforme o roteiro oficial antes de repetir.
 
-![Validação 07](g1-pc4-vm1_validacao_preliminar.png)
+![Validação 07](/imagens/g1-pc4-vm1_validacao_preliminar.png)
 
 ### 6.9. Validação 08 — g1-pc4-vm2
 
