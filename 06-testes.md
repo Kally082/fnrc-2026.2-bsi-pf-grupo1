@@ -21,6 +21,13 @@ O passo a passo dos testes, com a explicação de cada comando, está no [roteir
 | SSH pelo nome | g1-pc1-vm1 | g1-pc2-vm1 | `barbara.acioli` | ✅ | [imagem](imagens/g1-pc1-vm1_ssh_pc2-vm1_w.jpg) |
 | SSH pelo nome | g1-pc2-vm1 | g1-pc1-vm1 | `vivian.santos` | ✅ | [imagem](imagens/g1-pc2-vm1_ssh_pc1-vm1.jpg) |
 | SSH pelo nome | g1-pc3-vm1 | g1-pc1-vm1 | `kalline.freitas` | ✅ | [imagem](imagens/g1-pc3-vm1_ssh_pc1-vm1.jpg) |
+| Ping (IP, apelido e FQDN) | g1-pc1-vm2 | g1-pc2-vm1 | `administrador` | ✅ 0% de perda | [imagem](imagens/g1-pc1-vm2_ping_g1-pc2-vm1.png) |
+| Ping (IP, apelido e FQDN) | g1-pc2-vm1 | g1-pc1-vm2 | `administrador` | ✅ 0% de perda | [imagem](imagens/g1-pc2-vm1_ping_g1-pc1-vm2.png) |
+| Ping (IP, apelido e FQDN) | g1-pc4-vm1 | g1-pc2-vm2 | `administrador` | ✅ 0% de perda | [imagem](imagens/g1-pc4-vm1_ping_g1-pc2-vm2.jpg) |
+| Ping (IP, apelido e FQDN) | g1-pc4-vm2 | g1-pc3-vm1 | `administrador` | ✅ 0% de perda | [imagem](imagens/g1-pc4-vm2_ping_g1-pc3-vm1.jpg) |
+| SSH pelo nome | g1-pc2-vm1 | g1-pc1-vm2 | `vivian.santos` | ✅ | [imagem](imagens/ssh_03_pc2_vm1_origem.png) |
+| SSH pelo nome | g1-pc1-vm2 | g1-pc2-vm1 | `barbara.acioli` | ✅ | [imagem](imagens/ssh_02_pc1_vm2_origem.png) |
+| SSH pelo nome | g1-pc4-vm1 | g1-pc2-vm2 | `vivian.pontes` | ✅ | [imagem](imagens/ssh_07_pc4_vm1_origem.jpg) |
 
 
 Os três acessos por SSH usaram o **nome** da máquina de destino. Por isso eles comprovam, ao mesmo tempo, a resolução de nomes pelo `/etc/hosts`, a comunicação IP entre PCs diferentes e o serviço SSH com o usuário de cada integrante.
@@ -31,14 +38,14 @@ Linha = origem, coluna = destino. **P** = ping com 0% de perda · **S** = acesso
 
 | Origem \ Destino | pc1-vm1 | pc1-vm2 | pc2-vm1 | pc2-vm2 | pc3-vm1 | pc3-vm2 | pc4-vm1 | pc4-vm2 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| g1-pc1-vm1 | — | P/S | P/S | P/S | P/S | P/S | P/S | P/S |
-| g1-pc1-vm2 | | — | | | | | | |
-| g1-pc2-vm1 | S | | — | P | | | | |
+| g1-pc1-vm1 | — | | S | | | | | |
+| g1-pc1-vm2 | P | — | P/S | | | | | |
+| g1-pc2-vm1 | S | P/S | — | P | | | | |
 | g1-pc2-vm2 | | | P | — | | | | |
 | g1-pc3-vm1 | S | | | | — | P | | |
 | g1-pc3-vm2 | | | | | P | — | | |
-| g1-pc4-vm1 | | | | | | | — | P/S |
-| g1-pc4-vm2 | | | | | | | P/S | — |
+| g1-pc4-vm1 | | | | P/S | | | — | P/S |
+| g1-pc4-vm2 | | | | | P | S | P/S | — |
 
 ---
 
@@ -226,6 +233,16 @@ Ambas apresentaram 52 verificações aprovadas, 12 falhas e nenhum aviso, com ap
 ![Prévia do script na g1-pc4-vm1](imagens/g1-pc4-vm1_validacao_preliminar.png)
 
 ![Prévia do script na g1-pc4-vm2](imagens/g1-pc4-vm2_validacao_preliminar.png)
+
+Em 09/12/2026, no laboratório, o script foi rodado de novo nas VMs do PC1 e do PC2. As falhas que restaram são só de conectividade com as VMs do PC3 que estavam desligadas no momento.
+
+![Validação na g1-pc1-vm1](imagens/g1-pc1-vm1_validacao.png)
+
+![Validação na g1-pc1-vm2](imagens/g1-pc1-vm2_validacao.png)
+
+![Validação na g1-pc2-vm1](imagens/g1-pc2-vm1_validacao.png)
+
+![Validação na g1-pc2-vm2](imagens/g1-pc2-vm2_validacao.png)
 
 
 | VM | Arquivo | Itens com FALHOU |

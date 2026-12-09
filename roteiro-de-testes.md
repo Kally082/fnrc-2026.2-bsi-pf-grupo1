@@ -222,6 +222,8 @@ ping -c 3 g1-pc2-vm1.grupo1.bsi-26-2.maceio.lab
 
 **Passo 6 — Registrar a evidência:** tire prints no PC1, VM2 (`g1-pc1-vm2`) mostrando o hostname e os resultados. Salve como `imagens/g1-pc1-vm2_ping_g1-pc2-vm1.png`; se necessário, acrescente `_01`, `_02` ao nome.
 
+![Ping 02: g1-pc1-vm2 para g1-pc2-vm1 por IP, apelido e FQDN](imagens/g1-pc1-vm2_ping_g1-pc2-vm1.png)
+
 ### 4.4. Ping 03 — g1-pc2-vm1 → g1-pc1-vm2
 
 **Origem:** PC2, VM1 (`g1-pc2-vm1`). Responsável: `vivian.santos`.
@@ -280,6 +282,8 @@ ping -c 3 g1-pc1-vm2.grupo1.bsi-26-2.maceio.lab
 **Resultado esperado:** O nome completo deve resolver para `192.168.26.18` e apresentar 0% de perda.
 
 **Passo 6 — Registrar a evidência:** tire prints no PC2, VM1 (`g1-pc2-vm1`) mostrando o hostname e os resultados. Salve como `imagens/g1-pc2-vm1_ping_g1-pc1-vm2.png`; se necessário, acrescente `_01`, `_02` ao nome.
+
+![Ping 03: g1-pc2-vm1 para g1-pc1-vm2 por IP, apelido e FQDN](imagens/g1-pc2-vm1_ping_g1-pc1-vm2.png)
 
 ### 4.5. Ping 04 — g1-pc2-vm2 → g1-pc4-vm1
 
@@ -517,6 +521,8 @@ ping -c 3 g1-pc2-vm2.grupo1.bsi-26-2.maceio.lab
 
 **Passo 6 — Registrar a evidência:** tire prints no PC4, VM1 (`g1-pc4-vm1`) mostrando o hostname e os resultados. Salve como `imagens/g1-pc4-vm1_ping_g1-pc2-vm2.png`; se necessário, acrescente `_01`, `_02` ao nome.
 
+![Ping 07: g1-pc4-vm1 para g1-pc2-vm2 por IP, FQDN e apelido](imagens/g1-pc4-vm1_ping_g1-pc2-vm2.jpg)
+
 ### 4.9. Ping 08 — g1-pc4-vm2 → g1-pc3-vm1
 
 **Origem:** PC4, VM2 (`g1-pc4-vm2`). Responsável: `vivian.pontes`.
@@ -576,6 +582,8 @@ ping -c 3 g1-pc3-vm1.grupo1.bsi-26-2.maceio.lab
 
 **Passo 6 — Registrar a evidência:** tire prints no PC4, VM2 (`g1-pc4-vm2`) mostrando o hostname e os resultados. Salve como `imagens/g1-pc4-vm2_ping_g1-pc3-vm1.png`; se necessário, acrescente `_01`, `_02` ao nome.
 
+![Ping 08: g1-pc4-vm2 para g1-pc3-vm1 por apelido, FQDN e IP](imagens/g1-pc4-vm2_ping_g1-pc3-vm1.jpg)
+
 ### 4.10. Diagnóstico complementar (não substitui o ping)
 
 **Onde executar:** PC1, VM1, após testar PC3, VM2.
@@ -618,6 +626,7 @@ Na primeira conexão, o cliente pode perguntar se você confia na chave do servi
 ![SSH ativo g1-pc2-vm2](/imagens/g1-pc2-vm2_ssh_status.png)
 ![SSH ativo g1-pc4-vm1](/imagens/g1-pc4-vm1_ssh_status.png)
 ![SSH ativo g1-pc4-vm2](/imagens/g1-pc4-vm2_ssh_status.png)
+![SSH ativo g1-pc2-vm1](imagens/g1-pc2-vm1_ssh_status.png)
 
 ### 5.2. SSH 01 — g1-pc1-vm1 → g1-pc3-vm2
 
@@ -779,6 +788,10 @@ whoami
 
 Esperado: `g1-pc1-vm2.grupo1.bsi-26-2.maceio.lab` e `administrador`. Marque o resultado na seção 7.
 
+![SSH 02 origem: barbara.acioli na g1-pc2-vm1](imagens/ssh_02_pc1_vm2_origem.png)
+
+![SSH 02 destino: sessão vinda de 192.168.26.18 na g1-pc2-vm1](imagens/ssh_02_pc2_vm1_destino.png)
+
 ### 5.4. SSH 03 — g1-pc2-vm1 → g1-pc1-vm2
 
 **Origem:** PC2, VM1 (`g1-pc2-vm1`), responsável `vivian.santos`, IP `192.168.26.19`.
@@ -858,6 +871,9 @@ whoami
 ```
 
 Esperado: `g1-pc2-vm1.grupo1.bsi-26-2.maceio.lab` e `administrador`. Marque o resultado na seção 7.
+
+![SSH 03 origem: vivian.santos na g1-pc1-vm2](imagens/ssh_03_pc2_vm1_origem.png)
+![SSH 03 destino: sessão vinda de 192.168.26.19 na g1-pc1-vm2](imagens/ssh_03_pc1_vm2_destino.png)
 
 ### 5.5. SSH 04 — g1-pc2-vm2 → g1-pc4-vm1
 
@@ -1179,6 +1195,8 @@ whoami
 
 Esperado: `g1-pc4-vm1.grupo1.bsi-26-2.maceio.lab` e `administrador`. Marque o resultado na seção 7.
 
+![SSH 07 origem: vivian.pontes na g1-pc2-vm2](imagens/ssh_07_pc4_vm1_origem.jpg)
+
 ### 5.9. SSH 08 — g1-pc4-vm2 → g1-pc3-vm1
 
 **Origem:** PC4, VM2 (`g1-pc4-vm2`), responsável `vivian.pontes`, IP `192.168.26.24`.
@@ -1313,6 +1331,8 @@ O Bash executa o script; o `echo` mostra o código retornado pela execução ant
 
 **Passo 5 — Conferir o resultado.** Leia todas as verificações exibidas. Espera-se que os requisitos exigidos pelo professor sejam aprovados. Código de saída zero, sozinho, não prova que todos os itens passaram. Se houver falhas, registre-as e corrija conforme o roteiro oficial antes de repetir.
 
+![Validação 01: g1-pc1-vm1, 60 aprovados e 4 falhas (PC3 desligado)](imagens/g1-pc1-vm1_validacao.png)
+
 ### 6.3. Validação 02 — g1-pc1-vm2
 
 **Onde executar todos os passos:** PC1, VM2 (`g1-pc1-vm2`), no console local, como `administrador`. Responsável: `barbara.acioli`.
@@ -1355,6 +1375,7 @@ O Bash executa o script; o `echo` mostra o código retornado pela execução ant
 
 **Passo 5 — Conferir o resultado.** Leia todas as verificações exibidas. Espera-se que os requisitos exigidos pelo professor sejam aprovados. Código de saída zero, sozinho, não prova que todos os itens passaram. Se houver falhas, registre-as e corrija conforme o roteiro oficial antes de repetir.
 
+![Validação 02: g1-pc1-vm2, 60 aprovados e 4 falhas (PC3 desligado)](imagens/g1-pc1-vm2_validacao.png)
 
 ### 6.4. Validação 03 — g1-pc2-vm1
 
@@ -1398,6 +1419,8 @@ O Bash executa o script; o `echo` mostra o código retornado pela execução ant
 
 **Passo 5 — Conferir o resultado.** Leia todas as verificações exibidas. Espera-se que os requisitos exigidos pelo professor sejam aprovados. Código de saída zero, sozinho, não prova que todos os itens passaram. Se houver falhas, registre-as e corrija conforme o roteiro oficial antes de repetir.
 
+![Validação 03: g1-pc2-vm1, 62 aprovados e 2 falhas (g1-pc3-vm2 desligada)](imagens/g1-pc2-vm1_validacao.png)
+
 ### 6.5. Validação 04 — g1-pc2-vm2
 
 **Onde executar todos os passos:** PC2, VM2 (`g1-pc2-vm2`), no console local, como `administrador`. Responsável: `vivian.santos`.
@@ -1440,6 +1463,7 @@ O Bash executa o script; o `echo` mostra o código retornado pela execução ant
 
 **Passo 5 — Conferir o resultado.** Leia todas as verificações exibidas. Espera-se que os requisitos exigidos pelo professor sejam aprovados. Código de saída zero, sozinho, não prova que todos os itens passaram. Se houver falhas, registre-as e corrija conforme o roteiro oficial antes de repetir.
 
+![Validação 04: g1-pc2-vm2, 64 aprovados e nenhuma falha](imagens/g1-pc2-vm2_validacao.png)
 
 ### 6.6. Validação 05 — g1-pc3-vm1
 
