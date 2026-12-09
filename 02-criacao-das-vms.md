@@ -139,7 +139,7 @@ free -h   # Mem: total 454Mi · Swap: 2.0Gi
 ![memoria reduzida virtual box](imagens/g1-pc1-vm1_memoria_512mb.png)
 ![memoria reduzida linux](imagens/g1-pc1-vm1_free.png)
 
-### 3.6 Criação da g1-pc1-vm2 (clone vinculado)
+### 3.6 Criação da g1-pc1-vm2 (clone completo)
 
 - Botão direito em `g1-pc1-vm1` (desligada) → **Clonar**.
 - Nome `g1-pc1-vm2`, pasta `C:\2026.2\BSI\VM\Barbara`, política de MAC **Gerar novos endereços MAC para todas as placas de rede**, tipo **Clone completo**.

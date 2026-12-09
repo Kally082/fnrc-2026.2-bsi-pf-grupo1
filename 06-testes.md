@@ -8,6 +8,8 @@ O passo a passo dos testes, com a explicação de cada comando, está no [roteir
 
 ## 1. Resumo
 
+| Teste | Origem | Destino | Usuário | Resultado | Evidência |
+| --- | --- | --- | --- | --- | --- |
 | Ping pelo IP | g1-pc4-vm1 | g1-pc4-vm2 | `administrador` | ✅ 0% de perda | [imagem](imagens/g1-pc4-vm1_ping.png) |
 | Ping pelo IP | g1-pc4-vm2 | g1-pc4-vm1 | `administrador` | ✅ 0% de perda | [imagem](imagens/g1-pc4-vm2_ping.png) |
 | Ping pelo apelido | g1-pc4-vm1 | g1-pc4-vm2 | `administrador` | ✅ 0% de perda | [imagem](imagens/g1-pc4-vm1_ping.png) |
@@ -16,6 +18,9 @@ O passo a passo dos testes, com a explicação de cada comando, está no [roteir
 | Ping pelo FQDN | g1-pc4-vm2 | g1-pc4-vm1 | `administrador` | ✅ 0% de perda | [imagem](imagens/g1-pc4-vm2_ping_fqdn.png) |
 | SSH pelo nome | g1-pc4-vm1 | g1-pc4-vm2 | `vivian.pontes` | ✅ | [imagem](imagens/g1-pc4-vm1_ssh_vm2.png) |
 | SSH pelo nome | g1-pc4-vm2 | g1-pc4-vm1 | `vivian.pontes` | ✅ | [imagem](imagens/g1-pc4-vm2_ssh_encerramento.png) |
+| SSH pelo nome | g1-pc1-vm1 | g1-pc2-vm1 | `barbara.acioli` | ✅ | [imagem](imagens/g1-pc1-vm1_ssh_pc2-vm1_w.jpg) |
+| SSH pelo nome | g1-pc2-vm1 | g1-pc1-vm1 | `vivian.santos` | ✅ | [imagem](imagens/g1-pc2-vm1_ssh_pc1-vm1.jpg) |
+| SSH pelo nome | g1-pc3-vm1 | g1-pc1-vm1 | `kalline.freitas` | ✅ | [imagem](imagens/g1-pc3-vm1_ssh_pc1-vm1.jpg) |
 
 
 Os três acessos por SSH usaram o **nome** da máquina de destino. Por isso eles comprovam, ao mesmo tempo, a resolução de nomes pelo `/etc/hosts`, a comunicação IP entre PCs diferentes e o serviço SSH com o usuário de cada integrante.

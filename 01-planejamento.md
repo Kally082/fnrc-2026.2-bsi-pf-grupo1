@@ -74,7 +74,7 @@ Formato `nome.sobrenome`, em minúsculas, sem acentos e sem espaços. A senha do
 
 ## 6. Estratégia de criação das VMs
 
-Em cada PC, a primeira VM foi instalada a partir do ISO do Ubuntu Server 22.04.5 [(Roteiro 01)](https://github.com/alaelson/fnrc_bsi_2026.2/blob/main/material-consulta/01-instalacao-ubuntu-server.md) e preparada ainda em NAT, com pacotes, script de validação e usuários. A segunda VM do PC foi criada como **clone vinculado** da primeira [(Roteiro 07, seção 7.3)](https://github.com/alaelson/fnrc_bsi_2026.2/blob/main/material-consulta/07-reduzir-e-clonar-vms.md), com novos endereços MAC, e recebeu identidade própria: hostname, `machine-id` e chaves SSH [(Roteiro 07, seção 7.4)](https://github.com/alaelson/fnrc_bsi_2026.2/blob/main/material-consulta/07-reduzir-e-clonar-vms.md). Assim o Ubuntu foi instalado uma vez por PC, e não duas.
+Em cada PC, a primeira VM foi instalada a partir do ISO do Ubuntu Server 22.04.5 [(Roteiro 01)](https://github.com/alaelson/fnrc_bsi_2026.2/blob/main/material-consulta/01-instalacao-ubuntu-server.md) e preparada ainda em NAT, com pacotes, script de validação e usuários. A segunda VM do PC foi criada como **clone** da primeira [(Roteiro 07, seção 7.3)](https://github.com/alaelson/fnrc_bsi_2026.2/blob/main/material-consulta/07-reduzir-e-clonar-vms.md), com novos endereços MAC, e recebeu identidade própria: hostname, `machine-id` e chaves SSH [(Roteiro 07, seção 7.4)](https://github.com/alaelson/fnrc_bsi_2026.2/blob/main/material-consulta/07-reduzir-e-clonar-vms.md). Assim o Ubuntu foi instalado uma vez por PC, e não duas.
 
 
 ## 7. Topologia

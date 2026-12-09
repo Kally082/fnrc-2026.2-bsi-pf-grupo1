@@ -176,6 +176,30 @@ Na seção 4 do `validacao-pf.sh`, os 12 itens de usuários (existe, diretório 
 
 ---
 
+## 5. Verificação — PC3
+
+### 5.1 g1-pc3-vm1
+
+Os usuários foram criados na `g1-pc3-vm1` ainda em NAT, com o mesmo laço `for` da seção 2, e herdados pela `g1-pc3-vm2` na clonagem.
+
+```bash
+$ getent passwd barbara.acioli vivian.santos kalline.freitas vivian.pontes
+COLAR A SAÍDA
+$ ls -1 /home
+COLAR A SAÍDA
+```
+
+### 5.2 g1-pc3-vm2
+
+```bash
+$ getent passwd barbara.acioli vivian.santos kalline.freitas vivian.pontes
+COLAR A SAÍDA
+$ ls -1 /home
+COLAR A SAÍDA
+```
+
+---
+
 
 ## 6. Verificação — PC4 
 

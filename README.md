@@ -7,6 +7,7 @@
 - **Instituição:** Instituto Federal de Alagoas (IFAL) — Campus Maceió · Bacharelado em Sistemas de Informação
 - **Grupo:** 1
 - **Integrantes:** Bárbara Millena Moura Acioli, Kalline dos Santos Freitas, Vivian Costa Pontes, Vivian Natanaeli Lopes dos Santos
+- **Repositório:** https://github.com/Kally082/fnrc-2026.2-bsi-pf-grupo1
 
 **Grupo 1** · Rede `192.168.26.16/28` (máscara `255.255.255.240`, broadcast `192.168.26.31`) · Domínio `grupo1.bsi-26-2.maceio.lab`
 
@@ -63,7 +64,7 @@ Cada integrante configura as 2 VMs do próprio PC, documenta essas VMs e envia a
 
 **Comece por aqui:**
 
-- [Passo a passo de configuração de um PC (PC2)](passo-a-passo-pc2.md): todos os comandos, respostas esperadas e capturas para configurar as 2 VMs de um computador, com links para a configuração das VMs dos outros 3 PCs
+- [Passo a passo de configuração de um PC (PC2)](07-passo-a-passo-exemplo-pc2.md)
 - [Roteiro de testes](roteiro-de-testes.md): comunicação entre a `g1-pc1-vm1` e a `g1-pc3-vm1` por ping, por nome e por SSH
 
 **Relatórios por etapa:**
