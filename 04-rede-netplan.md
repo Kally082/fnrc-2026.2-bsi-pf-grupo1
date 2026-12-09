@@ -176,7 +176,7 @@ Adaptador Ethernet Ethernet:
 
 O MAC físico do notebook (`04-58-5D-21-3C-9A`) é diferente dos MACs das VMs (`08:00:27:...`): no switch, cada VM aparece como uma máquina independente.
 
-![ipconfig do PC2](imagens/pc2_ipconfig.png)
+![ipconfig do PC2](imagens/pc2_lab_ipconfig.jpg)
 ![Placa em Ponte no PC2](imagens/pc2_virtualbox_bridge.png)
 
 Logo depois da troca para Placa em Ponte, ainda com o arquivo original em DHCP, a `g1-pc2-vm1` recebeu o IP `172.20.21.246` do DHCP do laboratório. Isso confirmou que ela estava ligada ao switch físico.
