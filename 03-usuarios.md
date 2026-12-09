@@ -197,7 +197,23 @@ COLAR A SAÍDA
 $ ls -1 /home
 COLAR A SAÍDA
 ```
+### 5.3 Teste de login com o usuário pessoal
 
+Login direto na g1-pc3-vm2 com o usuário `kalline.freitas` e a senha combinada:
+
+```text
+g1-pc3-vm2.grupo1.bsi-26-2.maceio.lab login: kalline.freitas
+Password:
+Welcome to Ubuntu 22.04.5 LTS (GNU/Linux 5.15.0-204-generic x86_64)
+...
+kalline.freitas@g1-pc3-vm2:~$
+```
+
+![Login como kalline.freitas na g1-pc3-vm2](/imagens/g1-pc3-vm2_login_vivian.png)
+
+### 5.4 Validação pelo script
+
+Na seção 4 do `validacao-pf.sh`, os 12 itens de usuários (existe, diretório e shell, para cada uma das 4 contas) passaram nas duas VMs do PC3.
 ---
 
 
